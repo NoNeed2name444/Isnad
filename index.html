@@ -55,6 +55,13 @@
   .filters select{flex:0 1 auto}
   .hintline{font-size:11.5px; color:var(--muted); margin:0 0 12px; line-height:1.7}
 
+  .importbar{display:flex; flex-wrap:wrap; gap:7px; align-items:center; margin:0 0 10px}
+  .importbar .filebtn{position:relative; overflow:hidden; display:inline-block; font:inherit; font-size:12px;
+    padding:7px 11px; border:1px solid var(--green); border-radius:9px; background:#fff; color:var(--green-d); cursor:pointer}
+  .importbar .filebtn input{position:absolute; inset:0; opacity:0; cursor:pointer}
+  .importbar button{font:inherit; font-size:12px; padding:7px 11px; border-radius:9px; border:1px solid var(--line); background:#fff; cursor:pointer}
+  #importMsg{font-size:11.5px; color:var(--muted); flex:1 1 100%; line-height:1.6}
+
   .century{display:flex; align-items:center; gap:10px; margin:18px 2px 10px}
   .century span{font-size:12.5px; color:var(--green-d); font-weight:600; white-space:nowrap}
   .century i{flex:1; height:1px; background:linear-gradient(90deg,var(--line),transparent); display:block}
@@ -180,6 +187,12 @@
 
 <main>
   <section id="view-timeline" class="on">
+    <div class="importbar">
+      <label class="filebtn">إضافة ملف رواة (JSON)<input type="file" id="importFile" accept=".json,application/json"></label>
+      <button id="tmplBtn">نموذج الملف</button>
+      <button id="clearImp">حذف المضاف</button>
+      <span id="importMsg">تُقبل آلاف التراجم دفعةً واحدة: تُدمج في الشجرة وتُحفظ على جهازك.</span>
+    </div>
     <div class="filters">
       <input id="q" type="search" placeholder="ابحث باسم الراوي أو كنيته أو حكمه…">
       <select id="fLayer"></select>
@@ -242,6 +255,15 @@
         <p>٧) التراجم مأخوذة من المصادر المذكورة أدناه، وفي مواضع الاختلاف نُصّ عليه في «فائدة». يُستحسن التحقق من المطبوعات المحققة عند التوثيق العلمي، فالملف اجتهادٌ في الجمع والترتيب لا بديلٌ عن كتب الرجال.</p>
       </div>
 
+      <h2>توسيع القاعدة بملف تراجم</h2>
+      <p>كتب الرجال أوسع من أن تُحصر في ملف واحد، فالتطبيق يقبل ملف <code>JSON</code> فيه تراجم جديدة (من تقريب التهذيب أو تذكرة الحفاظ أو سير أعلام النبلاء أو أي فهرس رقمي): يُدمج في الخط الزمني والشجرة فورًا، ويُحفظ على جهازك، ويُقبل فيه الشكل نفسه المستخدم في <code>data.js</code>.</p>
+      <ul>
+        <li><code>id</code> معرّف فريد بالحروف اللاتينية، و<code>n</code> الاسم المختصر، و<code>dn</code> سنة الوفاة هجريًا (إلزاميان).</li>
+        <li><code>lay</code> رقم الطبقة (من ١ إلى ١٦ كما في الخط الزمني)؛ وإن غاب قُدِّر من القرن تلقائيًا.</li>
+        <li><code>full</code> و<code>kunya</code> و<code>city</code> و<code>grade</code> و<code>src</code> و<code>note</code> نصّية، و<code>g</code> حرف الدرجة، و<code>from</code> معرّفات الشيوخ، و<code>books</code> رموز الكتب.</li>
+        <li>ما لم يُعرف له شيخ داخل القاعدة يبقى راويًا منفردًا في الشجرة، ويُخبرك التطبيق بعدد هذه الروابط المعلّقة.</li>
+      </ul>
+
       <h2>المصادر</h2>
       <ul id="srcList"></ul>
 
@@ -284,20 +306,20 @@
   }
 
   /* ---------------- فهارس ---------------- */
-  var byId = {};
-  NAR.forEach(function (x) { byId[x.id] = x; });
-
-  var kids = {};
-  NAR.forEach(function (x) { kids[x.id] = []; });
-  var edges = [];
-  NAR.forEach(function (x) {
-    (x.from || []).forEach(function (p) {
-      if (byId[p]) {
-        kids[p].push(x.id);
-        edges.push({ s: p, t: x.id });
-      }
+  var byId = {}, kids = {}, edges = [];
+  function reindex() {
+    byId = {}; kids = {}; edges = [];
+    NAR.forEach(function (x) { byId[x.id] = x; kids[x.id] = []; });
+    NAR.forEach(function (x) {
+      (x.from || []).forEach(function (p) {
+        if (byId[p]) {
+          kids[p].push(x.id);
+          edges.push({ s: p, t: x.id });
+        }
+      });
     });
-  });
+  }
+  reindex();
 
   var GRADE = {
     S:  { label: "صحابي", cls: "S",  color: "#b8862b", hint: "صحابي جليل، والصحابة عدول" },
@@ -758,10 +780,149 @@
     }
   });
 
+  /* ---------------- استيراد تراجم من ملف ---------------- */
+  var EXTRA_KEY = "isnad_extra_v1";
+  var importMsg = el("importMsg");
+
+  function hasLayer(id) {
+    for (var i = 0; i < LAY.length; i++) if (LAY[i].id === id) return true;
+    return false;
+  }
+  function layerForDeath(dn) {
+    var c = Math.max(1, Math.ceil(dn / 100));
+    if (c <= 3) return 5;
+    if (c <= 13) return c + 2;
+    return c === 14 ? 15 : 16;
+  }
+  function cleanRecord(r) {
+    if (!r || typeof r !== "object") return null;
+    var name = String(r.n || "").trim();
+    var dn = Number(r.dn);
+    if (!name || !isFinite(dn) || dn < 1 || dn > 1600) return null;
+    var g = GRADE[r.g] ? String(r.g) : "T";
+    var lay = Number(r.lay);
+    if (!isFinite(lay) || !hasLayer(lay)) lay = layerForDeath(dn);
+    var id = String(r.id || "").trim().replace(/[^A-Za-z0-9_\-]/g, "");
+    if (!id) id = "imp_" + dn + "_" + name.length + "_" + Math.random().toString(36).slice(2, 7);
+    return {
+      id: id, n: name,
+      full: String(r.full || ""), kunya: String(r.kunya || ""),
+      lay: lay, dn: dn, city: String(r.city || ""),
+      g: g, grade: String(r.grade || "ثقة"), src: String(r.src || "مستورد من ملف"),
+      from: Array.isArray(r.from) ? r.from.map(String) : [],
+      books: String(r.books || ""),
+      note: String(r.note || "ترجمة مستوردة من ملف."), imported: true
+    };
+  }
+  function refreshAll() {
+    reindex();
+    renderStats();
+    renderTimeline();
+    renderChains();
+    graphBuilt = false;
+    selected = null;
+    svg.innerHTML = "";
+  }
+  function mergeRecords(list) {
+    var added = 0, dup = 0, bad = 0;
+    list.forEach(function (r) {
+      var c = cleanRecord(r);
+      if (!c) { bad++; return; }
+      if (byId[c.id]) { dup++; return; }
+      NAR.push(c);
+      byId[c.id] = c;
+      added++;
+    });
+    refreshAll();
+    var miss = 0;
+    NAR.forEach(function (x) {
+      (x.from || []).forEach(function (p) { if (!byId[p]) miss++; });
+    });
+    return { added: added, dup: dup, bad: bad, miss: miss };
+  }
+  function saveExtra() {
+    try {
+      var keep = NAR.filter(function (x) { return x.imported; });
+      localStorage.setItem(EXTRA_KEY, JSON.stringify(keep));
+    } catch (e) {}
+  }
+  function loadExtra() {
+    try {
+      var raw = localStorage.getItem(EXTRA_KEY);
+      if (!raw) return [];
+      var arr = JSON.parse(raw);
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+  function diffMsg(res, prefix) {
+    return prefix + "أُضيف " + ar(res.added) + " · مكرَّر " + ar(res.dup) +
+      " · غير صالح " + ar(res.bad) + " · روابط بلا شيخ في القاعدة " + ar(res.miss);
+  }
+
+  el("importFile").addEventListener("change", function () {
+    var inp = this;
+    var f = inp.files && inp.files[0];
+    if (!f) return;
+    var rd = new FileReader();
+    rd.onload = function () {
+      var data;
+      try {
+        data = JSON.parse(String(rd.result));
+      } catch (e) {
+        importMsg.textContent = "الملف ليس JSON صحيحًا.";
+        inp.value = "";
+        return;
+      }
+      var list = Array.isArray(data) ? data : (data && Array.isArray(data.narrators) ? data.narrators : null);
+      if (!list) {
+        importMsg.textContent = "الملف يجب أن يحتوي مصفوفة من التراجم.";
+        inp.value = "";
+        return;
+      }
+      var res = mergeRecords(list);
+      saveExtra();
+      importMsg.textContent = diffMsg(res, "تم الاستيراد: ");
+      inp.value = "";
+    };
+    rd.readAsText(f, "utf-8");
+  });
+
+  el("tmplBtn").addEventListener("click", function () {
+    var sample = [{
+      id: "example_record", n: "الاسم المختصر", full: "الاسم الكامل والنسبة",
+      kunya: "أبو فلان", lay: 6, dn: 350, city: "نيسابور", g: "T", grade: "ثقة",
+      src: "تذكرة الحفاظ: ثقة", from: ["daraqutni"], books: "", note: "فائدة موجزة"
+    }];
+    try {
+      var blob = new Blob([JSON.stringify(sample, null, 2)], { type: "application/json" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "rijaal-template.json";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+    } catch (err) {
+      alert("تعذر التنزيل على هذا المتصفح.");
+    }
+  });
+
+  el("clearImp").addEventListener("click", function () {
+    try { localStorage.removeItem(EXTRA_KEY); } catch (e) {}
+    window.location.reload();
+  });
+
   /* ---------------- الإقلاع ---------------- */
   renderStats();
   renderTimeline();
   renderChains();
+
+  (function bootExtra() {
+    var saved = loadExtra();
+    if (!saved.length) return;
+    var res = mergeRecords(saved);
+    if (importMsg) importMsg.textContent = diffMsg(res, "حُمِّلت التراجم المحفوظة: ");
+  })();
 })();
 </script>
 </body>
