@@ -284,6 +284,7 @@
 <script src="batches/batch-01-sahaba.js"></script>
 <script src="batches/batch-02-tabiun.js"></script>
 <script src="batches/batch-03-atba-tabiin.js"></script>
+<script src="batches/batch-04-shuyukh-al-aimma.js"></script>
 <script>
 (function () {
   "use strict";
@@ -312,13 +313,26 @@
   var byId = {}, kids = {}, edges = [];
   function reindex() {
     byId = {}; kids = {}; edges = [];
+    var seen = {};
+    function addEdge(s, t) {
+      var k = s + "|" + t;
+      if (seen[k] || s === t) return;
+      seen[k] = 1;
+      edges.push({ s: s, t: t });
+      if (kids[s].indexOf(t) === -1) kids[s].push(t);
+    }
     NAR.forEach(function (x) { byId[x.id] = x; kids[x.id] = []; });
     NAR.forEach(function (x) {
       (x.from || []).forEach(function (p) {
-        if (byId[p]) {
-          kids[p].push(x.id);
-          edges.push({ s: p, t: x.id });
-        }
+        if (byId[p]) addEdge(p, x.id);
+      });
+    });
+    NAR.forEach(function (x) {
+      (x.to || []).forEach(function (c) {
+        if (!byId[c]) return;
+        addEdge(x.id, c);
+        if (!byId[c].from) byId[c].from = [];
+        if (byId[c].from.indexOf(x.id) === -1) byId[c].from.push(x.id);
       });
     });
   }
@@ -813,6 +827,7 @@
       lay: lay, dn: dn, city: String(r.city || ""),
       g: g, grade: String(r.grade || "ثقة"), src: String(r.src || "مستورد من ملف"),
       from: Array.isArray(r.from) ? r.from.map(String) : [],
+      to: Array.isArray(r.to) ? r.to.map(String) : [],
       books: String(r.books || ""),
       note: String(r.note || "ترجمة مستوردة من ملف."), imported: true
     };
@@ -894,7 +909,7 @@
     var sample = [{
       id: "example_record", n: "الاسم المختصر", full: "الاسم الكامل والنسبة",
       kunya: "أبو فلان", lay: 6, dn: 350, city: "نيسابور", g: "T", grade: "ثقة",
-      src: "تذكرة الحفاظ: ثقة", from: ["daraqutni"], books: "", note: "فائدة موجزة"
+      src: "تذكرة الحفاظ: ثقة", from: ["daraqutni"], to: [], books: "", note: "فائدة موجزة"
     }];
     try {
       var blob = new Blob([JSON.stringify(sample, null, 2)], { type: "application/json" });
