@@ -1,0 +1,34 @@
+/* =====================================================================
+   الدفعة ٥ — الطبقة الخامسة: شيوخ الأئمة الستة في القرن الثالث
+   (أصحاب ابن عيينة ووكيع ويحيى القطان وعبد الرحمن بن مهدي وعبد الرزاق)
+   المصدر: تقريب التهذيب (الأحكام)، تهذيب الكمال (الشيوخ والتلاميذ)،
+           سير أعلام النبلاء، ومقدمات الأسانيد في الصحيحين والسنن.
+   ملاحظة: حقل to يصل الشيخ بمن روى عنه من الأئمة الجامعين. والروابط
+           المذكورة هي المشهورة في تراجمهم؛ وحيث لم يتحقق الشيخ تُرك الحقل.
+   ===================================================================== */
+window.NARRATORS.push(
+/* بغداد وخراسان */
+{id:"abdullah_ibn_muhammad_al_musnadi",n:"المسندي",full:"عبد الله بن محمد بن عبد الله بن جعفر المسندي البخاري",kunya:"أبو جعفر",lay:4,dn:229,city:"بخارى ثم بغداد",g:"T",grade:"ثقة حافظ",src:"تقريب التهذيب: ثقة حافظ",from:["sufyan_ibn_uyayna","waki"],to:["bukhari"],books:"",note:"من كبار شيوخ البخاري، ولُقّب بالمسندي لطلبه المسانيد وجمعه لها."},
+{id:"muhammad_ibn_yahya_al_dhuhli",n:"الذهلي",full:"محمد بن يحيى بن عبد الله بن خالد الذهلي النيسابوري",kunya:"أبو عبد الله",lay:4,dn:258,city:"نيسابور",g:"TT",grade:"ثقة حافظ",src:"تقريب التهذيب: ثقة حافظ",from:["yahya_ibn_yahya_al_tamimi","abdurrahman_ibn_mahdi"],to:["bukhari"],books:"",note:"شيخ نيسابور، ومن كبار شيوخ البخاري، وله خبر مشهور في فتنة القول بخلق القرآن."},
+{id:"muhammad_ibn_rafi",n:"محمد بن رافع",full:"محمد بن رافع بن أبي زيد القشيري النيسابوري",lay:4,dn:245,city:"نيسابور",g:"T",grade:"ثقة",src:"تقريب التهذيب: ثقة",from:["abdurrahman_ibn_mahdi","yahya_qattan"],to:["muslim"],books:"",note:"من كبار شيوخ مسلم بنيسابور."},
+{id:"abu_kuraib",n:"أبو كريب",full:"محمد بن العلاء بن كريب الهمداني الكوفي",kunya:"أبو كريب",lay:4,dn:248,city:"الكوفة",g:"T",grade:"ثقة حافظ",src:"تقريب التهذيب: ثقة حافظ",from:["abu_bakr_ibn_ayyash","waki"],to:["muslim","tirmidhi","nasai","ibn_majah"],books:"",note:"من كبار شيوخ السنن بالكوفة، وأكثر روايته عن أبي بكر بن عياش ووكيع."},
+{id:"ahmad_ibn_manee",n:"أحمد بن منيع",full:"أحمد بن منيع بن عبد الرحمن البغوي",kunya:"أبو جعفر",lay:4,dn:244,city:"بغداد",g:"T",grade:"ثقة حافظ",src:"تقريب التهذيب: ثقة حافظ",from:["hushaym","yazid_ibn_harun"],to:["tirmidhi","nasai"],books:"",note:"من كبار شيوخ السنن ببغداد، وأكثر روايته عن هشيم ويزيد بن هارون."},
+{id:"ali_ibn_hujr",n:"علي بن حجر",full:"علي بن حجر بن إياس السعدي المروزي",kunya:"أبو الحسن",lay:4,dn:244,city:"مرو",g:"T",grade:"ثقة حافظ",src:"تقريب التهذيب: ثقة حافظ",from:["sufyan_ibn_uyayna","waki"],to:["bukhari","tirmidhi"],books:"",note:"من كبار شيوخ البخاري والترمذي بمرو."},
+{id:"hasan_ibn_ali_al_halwani",n:"الحسن بن علي الحلواني",full:"الحسن بن علي بن محمد الخلّال الحلواني",lay:4,dn:242,city:"مكة ثم بغداد",g:"T",grade:"ثقة",src:"تقريب التهذيب: ثقة",from:["abdurrazzaq"],books:"",note:"من شيوخ الحجاز والعراق، وأكثر روايته عن عبد الرزاق."},
+/* البصرة */
+{id:"amr_ibn_ali_al_fallas",n:"عمرو بن علي الفلاس",full:"عمرو بن علي بن بحر الباهلي، الفلاس",kunya:"أبو حفص",lay:4,dn:249,city:"البصرة",g:"T",grade:"ثقة حافظ",src:"تقريب التهذيب: ثقة حافظ",from:["yahya_qattan","abdurrahman_ibn_mahdi"],to:["tirmidhi","nasai"],books:"",note:"من أئمة النقد بالبصرة، وله كلام في العلل والرجال."},
+{id:"muhammad_ibn_al_muthanna",n:"محمد بن المثنى",full:"محمد بن المثنى بن عبيد بن قيس العَنزي",kunya:"أبو موسى",lay:4,dn:252,city:"البصرة",g:"T",grade:"ثقة",src:"تقريب التهذيب: ثقة",from:["yahya_qattan","abdurrahman_ibn_mahdi","sufyan_ibn_uyayna"],to:["muslim","abu_dawud","tirmidhi","nasai","ibn_majah"],books:"",note:"من أكثر شيوخ السنن حديثًا بالبصرة."},
+{id:"abd_al_ala_ibn_hammad",n:"عبد الأعلى بن حماد",full:"عبد الأعلى بن حماد بن نصر النرسي البصري",kunya:"أبو يحيى",lay:4,dn:237,city:"البصرة",g:"T",grade:"ثقة",src:"تقريب التهذيب: ثقة",from:["waki","abdurrahman_ibn_mahdi"],to:["muslim","nasai","tirmidhi"],books:"",note:"من كبار شيوخ السنن بالبصرة، وأكثر روايته عن وكيع."},
+{id:"muhammad_ibn_abi_bakr_al_muqaddami",n:"محمد بن أبي بكر المقدمي",full:"محمد بن أبي بكر بن علي المقدمي البصري",lay:4,dn:234,city:"البصرة",g:"T",grade:"ثقة",src:"تقريب التهذيب: ثقة",from:["yahya_qattan","abdurrahman_ibn_mahdi"],to:["muslim","abu_dawud"],books:"",note:"من شيوخ مسلم وأبي داود بالبصرة."},
+{id:"ahmad_ibn_ibrahim_al_dawraqi",n:"أحمد بن إبراهيم الدورقي",full:"أحمد بن إبراهيم بن كثير بن زيد الدورقي",lay:4,dn:246,city:"بغداد",g:"T",grade:"ثقة",src:"تقريب التهذيب: ثقة",from:["waki","abdurrahman_ibn_mahdi"],books:"",note:"أخو يعقوب الدورقي، ومن شيوخ بغداد في الحديث."},
+{id:"yaqub_ibn_ibrahim_al_dawraqi",n:"يعقوب بن إبراهيم الدورقي",full:"يعقوب بن إبراهيم بن كثير الدورقي",kunya:"أبو يوسف",lay:4,dn:252,city:"بغداد",g:"T",grade:"ثقة",src:"تقريب التهذيب: ثقة",from:["waki","abdurrahman_ibn_mahdi"],to:["muslim"],books:"",note:"من كبار شيوخ مسلم ببغداد."},
+/* مرو والكوفة: أئمة النقد وصاحب المسائل */
+{id:"ishaq_ibn_mansur_al_kawsaj",n:"إسحاق بن منصور الكوسج",full:"إسحاق بن منصور بن بهرام الكوسج المروزي",kunya:"أبو يعقوب",lay:4,dn:251,city:"مرو",g:"T",grade:"ثقة حافظ",src:"تقريب التهذيب: ثقة حافظ",from:["ahmad_ibn_hanbal","yahya_ibn_main"],books:"",note:"صاحب «المسائل» عن أحمد وابن معين، ومن أئمة النقد بخراسان."},
+/* مصر: أصحاب ابن وهب وابن القاسم والشافعي */
+{id:"al_harith_ibn_miskin",n:"الحارث بن مسكين",full:"الحارث بن مسكين بن محمد بن يوسف الأموي المصري",kunya:"أبو عمرو",lay:4,dn:250,city:"مصر",g:"T",grade:"ثقة",src:"تقريب التهذيب: ثقة",from:["abdullah_ibn_wahb","abdurrahman_ibn_qasim_utaqi"],to:["nasai"],books:"",note:"صاحب ابن وهب وابن القاسم، ومن كبار شيوخ النسائي بمصر."},
+{id:"al_rabi_ibn_sulayman",n:"الربيع بن سليمان المرادي",full:"الربيع بن سليمان بن داود المرادي المصري",kunya:"أبو محمد",lay:4,dn:270,city:"مصر",g:"T",grade:"ثقة",src:"تقريب التهذيب: ثقة",from:["shafii"],books:"",note:"صاحب الشافعي وراوي كتبه، وإليه انتهى علم الشافعي بمصر."},
+{id:"yunus_ibn_abd_al_ala",n:"يونس بن عبد الأعلى",full:"يونس بن عبد الأعلى بن ميسرة الصدفي المصري",lay:4,dn:264,city:"مصر",g:"T",grade:"ثقة",src:"تقريب التهذيب: ثقة",from:["shafii","abdullah_ibn_wahb"],to:["nasai","ibn_majah"],books:"",note:"من كبار أصحاب الشافعي وابن وهب بمصر."},
+{id:"abdullah_ibn_abd_al_hakam",n:"ابن عبد الحكم",full:"محمد بن عبد الله بن عبد الحكم المصري",lay:4,dn:268,city:"مصر",g:"T",grade:"ثقة",src:"تقريب التهذيب: ثقة",from:["abdullah_ibn_wahb","abdurrahman_ibn_qasim_utaqi"],books:"",note:"من فقهاء مصر ومصنفيها، صاحب «فتوح مصر» و«سيرة عمر بن عبد العزيز»."},
+{id:"ahmad_ibn_salih_al_misri",n:"أحمد بن صالح المصري",full:"أحمد بن صالح بن محمد بن عمرو المصري",kunya:"أبو جعفر",lay:4,dn:248,city:"مصر",g:"T",grade:"ثقة حافظ",src:"تقريب التهذيب: ثقة حافظ",from:["abdullah_ibn_wahb","abdurrahman_ibn_qasim_utaqi"],books:"",note:"من أئمة النقد بمصر، وأكثر روايته عن ابن وهب."},
+{id:"abu_al_tahir_ibn_al_sarh",n:"أبو الطاهر بن السرح",full:"أحمد بن عمرو بن عبد الله بن عمرو الأموي المصري",kunya:"أبو الطاهر",lay:4,dn:250,city:"مصر",g:"T",grade:"ثقة",src:"تقريب التهذيب: ثقة",from:["abdullah_ibn_wahb"],to:["nasai"],books:"",note:"من كبار شيوخ النسائي بمصر، وأكثر روايته عن ابن وهب."}
+);
