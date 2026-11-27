@@ -14,8 +14,9 @@
   body{
     font-family:"SF Arabic","Geeza Pro","Traditional Arabic",system-ui,-apple-system,sans-serif;
     background:var(--paper); color:var(--ink); -webkit-text-size-adjust:100%;
-    padding-bottom:40px;
+    padding-bottom:40px; overflow-x:hidden;
   }
+  .krow p, .krow h3{overflow-wrap:anywhere}
   body::before{
     content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
     background:
@@ -1004,21 +1005,28 @@
     if (last) out.push({ tab: tab, name: stripWiki(last), text: stripWiki(txt.slice(lastIndex)) });
     if (found) return out;
 
-    /* كتاب بلا عناوين ===: أقسام ==…== وتراجم سطرًا سطرًا */
-    var lines = String(txt).split("\n");
-    var sec = 0, secName = "", i, line, name;
-    for (i = 0; i < lines.length; i++) {
-      line = lines[i].trim();
-      if (!line) continue;
-      if (/^==[^=]/.test(line) && !/^===/.test(line)) {
+    /* كتاب بلا عناوين ===: أقسام ==…== وتراجم فقراتٍ تفصلها أسطر فارغة */
+    var blocks = String(txt).split(/\n\s*\n/);
+    var sec = 0, secName = "", i, t, one, name, words;
+    for (i = 0; i < blocks.length; i++) {
+      t = blocks[i].trim();
+      if (!t) continue;
+      if (/^==[^=]/.test(t) && !/^===/.test(t)) {
         sec++;
-        secName = stripWiki(line.replace(/^=+|=+$/g, ""));
+        secName = stripWiki(t.replace(/^=+|=+$/g, ""));
         continue;
       }
-      if (/^[={|]/.test(line) || line.indexOf("[[تصنيف") === 0 || line.indexOf("[[ملف") === 0) continue;
-      if (line.length < 4) continue;
-      name = line.split(/[.:،]/)[0].split(" ").slice(0, 6).join(" ");
-      out.push({ tab: tab, sec: sec || 1, secName: secName, name: stripWiki(name), text: stripWiki(line) });
+      if (/^[={|]/.test(t) || t.indexOf("[[تصنيف") === 0 || t.indexOf("[[ملف") === 0) continue;
+      one = stripWiki(t);
+      if (one.length < 4) continue;
+      if (one.indexOf("تصنيف:") === 0) continue;
+      words = one.split(/\s+/);
+      name = one.split(/[:،.]| قال /)[0].split(/\s+/).slice(0, 6).join(" ");
+      out.push({
+        tab: tab, sec: sec || 1, secName: secName,
+        name: stripWiki(name),
+        text: words.length <= 5 ? "" : one
+      });
     }
     return out;
   }
