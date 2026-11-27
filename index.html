@@ -121,6 +121,11 @@
   .legend i{display:inline-block; width:9px; height:9px; border-radius:50%; margin-inline-end:5px; vertical-align:middle}
 
   /* الأسانيد */
+  .krow{background:var(--card); border:1px solid var(--line); border-radius:10px; padding:9px 11px; margin-bottom:7px}
+  .krow h3{font-size:13.5px; margin:0; color:var(--green-d)}
+  .krow .kwho{font-size:11.5px; color:var(--muted); margin-top:3px}
+  .klinks{display:flex; gap:6px; flex-wrap:wrap; margin-top:7px}
+  .klink{font-size:10.5px; padding:3px 8px; border:1px solid var(--line); border-radius:7px; background:#fff; color:var(--green-d); text-decoration:none}
   .chain{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 13px; margin-bottom:12px}
   .chain h3{font-size:15.5px; margin:0 0 6px; color:var(--green-d)}
   .chain .ctext{font-size:12.5px; line-height:1.9; color:#2a3a31; margin:8px 0}
@@ -186,6 +191,7 @@
   <button data-view="timeline" class="on">الخط الزمني</button>
   <button data-view="graph">شجرة السند</button>
   <button data-view="chains">الأسانيد المشهورة</button>
+  <button data-view="kutub">كتب الرجال</button>
   <button data-view="method">المنهج والمصادر</button>
 </nav>
 
@@ -223,6 +229,16 @@
   <section id="view-chains">
     <p class="hintline">أسانيدُ أشهر الأحاديث، مرتّبة من الصحابي إلى الجامع، مع درجة الحديث ومصدره. اضغط على أي راوٍ لعرض ترجمته.</p>
     <div id="chains"></div>
+  </section>
+
+  <section id="view-kutub">
+    <div class="filters">
+      <input id="qKutub" type="search" placeholder="ابحث باسم الكتاب أو المؤلف…">
+      <select id="fKutubGroup"></select>
+    </div>
+    <p class="hintline" id="kutubCount"></p>
+    <p class="hintline">فهرس كتب علم الرجال: الكتاب ومؤلفه وسنة وفاته. زر «صفحة الكتاب» يفتح الصفحة المحققة إن وُجدت، وإلا فابحث في ويكيبيديا أو المكتبة الشاملة.</p>
+    <div id="kutubList"></div>
   </section>
 
   <section id="view-method">
@@ -778,13 +794,60 @@
     el("chains").innerHTML = out || '<p class="hintline">لا أسانيد مضافة بعد.</p>';
   }
 
+  /* ---------------- كتب الرجال ---------------- */
+  var KUTUB = window.KUTUB || [];
+  var kq = el("qKutub"), kfg = el("fKutubGroup");
+
+  function wikiLink(t, a) {
+    return "https://ar.wikipedia.org/w/index.php?search=" + encodeURIComponent(t + (a ? " " + a : ""));
+  }
+  function shamelaLink(t) {
+    return "https://shamela.ws/search?q=" + encodeURIComponent(t);
+  }
+
+  function renderKutub() {
+    if (!KUTUB.length) {
+      el("kutubList").innerHTML = '<p class="hintline">لا كتب محفوظة.</p>';
+      return;
+    }
+    var q = (kq && kq.value ? kq.value.trim() : "");
+    var g = kfg ? kfg.value : "";
+    var list = KUTUB.filter(function (k) {
+      if (g && k.g !== g) return false;
+      if (!q) return true;
+      return (k.t + " " + (k.a || "") + " " + (k.d || "")).indexOf(q) !== -1;
+    });
+    var h = "";
+    list.forEach(function (k) {
+      h += '<div class="krow"><h3>' + esc(k.t) + "</h3>" +
+        '<div class="kwho">' + esc(k.a || "مؤلف غير محدد") + (k.d ? " — ت " + ar(k.d) + "هـ" : "") + "</div>" +
+        '<div class="klinks">' +
+        (k.u ? '<a class="klink" href="' + esc(k.u) + '" target="_blank" rel="noopener">صفحة الكتاب</a>' : "") +
+        '<a class="klink" href="' + esc(wikiLink(k.t, k.a)) + '" target="_blank" rel="noopener">بحث ويكيبيديا</a>' +
+        '<a class="klink" href="' + esc(shamelaLink(k.t)) + '" target="_blank" rel="noopener">بحث الشاملة</a>' +
+        "</div></div>";
+    });
+    el("kutubList").innerHTML = h || '<p class="hintline">لا نتائج.</p>';
+    el("kutubCount").textContent = "الكتب المعروضة: " + ar(list.length) + " من " + ar(KUTUB.length) + ".";
+  }
+
+  (function buildKutubFilter() {
+    var groups = [], seen = {};
+    KUTUB.forEach(function (k) { if (!seen[k.g]) { seen[k.g] = 1; groups.push(k.g); } });
+    var o = '<option value="">كل الأبواب</option>';
+    groups.forEach(function (g) { o += '<option value="' + esc(g) + '">' + esc(g) + "</option>"; });
+    if (kfg) kfg.innerHTML = o;
+    if (kq) kq.addEventListener("input", renderKutub);
+    if (kfg) kfg.addEventListener("change", renderKutub);
+  })();
+
   /* ---------------- التبويبات ---------------- */
   var tabs = document.querySelectorAll("nav.tabs button");
   Array.prototype.forEach.call(tabs, function (b) {
     b.addEventListener("click", function () {
       var v = b.getAttribute("data-view");
       Array.prototype.forEach.call(tabs, function (o) { o.classList.toggle("on", o === b); });
-      ["timeline", "graph", "chains", "method"].forEach(function (id) {
+      ["timeline", "graph", "chains", "kutub", "method"].forEach(function (id) {
         el("view-" + id).classList.toggle("on", id === v);
       });
       if (v === "graph" && !graphBuilt) buildGraph();
@@ -970,6 +1033,7 @@
   renderStats();
   renderTimeline();
   renderChains();
+  renderKutub();
 
   (function bootExtra() {
     var saved = loadExtra();
