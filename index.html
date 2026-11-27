@@ -321,6 +321,7 @@
 <script src="batches/batch-09-qarn-7-8.js"></script>
 <script src="batches/batch-10-qarn-9-10.js"></script>
 <script src="batches/batch-11-tadhkira-tabaqa-2.js"></script>
+<script src="batches/batch-12-tadhkira-tabaqa-3.js"></script>
 <script src="batches/patch-01.js"></script>
 <script>
 (function () {
@@ -379,6 +380,15 @@
 
   function applyPatches() {
     var PAT = window.PATCH || [];
+    /* حارس التكرار: لا يبقى شخصان بالاسم نفسه وسنة الوفاة نفسها */
+    var seen = {};
+    NAR = NAR.filter(function (y) {
+      var k = String(y.n) + "|" + Number(y.dn);
+      if (seen[k]) return false;
+      seen[k] = 1;
+      return true;
+    });
+    window.NARRATORS = NAR;
     var drops = PAT.filter(function (p) { return p && p.drop; });
     if (drops.length) {
       NAR = NAR.filter(function (y) {
