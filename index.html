@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>شجرة السند — موسوعة رواة الحديث</title>
+<style>
+  :root{
+    --paper:#f7f2e6; --card:#fffdf7; --ink:#16241d; --green:#0d5a41; --green-d:#083c2b;
+    --gold:#b8862b; --line:#ddd0b3; --muted:#6a7a70;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"SF Arabic","Geeza Pro","Traditional Arabic",system-ui,-apple-system,sans-serif;
+    background:var(--paper); color:var(--ink); -webkit-text-size-adjust:100%;
+    padding-bottom:40px;
+  }
+  body::before{
+    content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+    background:
+      radial-gradient(circle at 15% 8%, rgba(184,134,43,.11), transparent 42%),
+      radial-gradient(circle at 88% 82%, rgba(13,90,65,.09), transparent 45%);
+  }
+  header{
+    position:relative; z-index:1; padding:20px 16px 12px;
+    background:linear-gradient(180deg,#0d5a41,#0a4834); color:#f8f4e9;
+    border-bottom:3px solid var(--gold);
+  }
+  header .top{display:flex; align-items:flex-start; justify-content:space-between; gap:10px}
+  h1{font-size:21px; margin:0; letter-spacing:.2px}
+  h1 small{display:block; font-size:11px; font-weight:400; opacity:.8; margin-top:4px; letter-spacing:0}
+  .stats{display:flex; flex-wrap:wrap; gap:6px; margin-top:12px}
+  .stat{background:rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.18); border-radius:999px; padding:4px 10px; font-size:11px}
+  .stat b{color:#ffe9b8; font-weight:600}
+  nav.tabs{
+    position:sticky; top:0; z-index:30; display:flex; gap:6px; padding:9px 10px;
+    background:#fbf7ec; border-bottom:1px solid var(--line); overflow-x:auto;
+  }
+  nav.tabs button{
+    flex:0 0 auto; font:inherit; font-size:12.5px; padding:7px 13px; border-radius:999px;
+    border:1px solid var(--line); background:#fff; color:var(--ink); cursor:pointer;
+  }
+  nav.tabs button.on{background:var(--green); border-color:var(--green); color:#fff}
+  main{position:relative; z-index:1; padding:12px 12px 30px; max-width:1100px; margin:0 auto}
+  section{display:none}
+  section.on{display:block}
+
+  .filters{display:flex; flex-wrap:wrap; gap:7px; margin-bottom:12px}
+  .filters input, .filters select{
+    font:inherit; font-size:12.5px; padding:8px 10px; border:1px solid var(--line);
+    border-radius:10px; background:#fff; color:var(--ink);
+  }
+  .filters input{flex:1 1 150px; min-width:120px}
+  .filters select{flex:0 1 auto}
+  .hintline{font-size:11.5px; color:var(--muted); margin:0 0 12px; line-height:1.7}
+
+  .century{display:flex; align-items:center; gap:10px; margin:18px 2px 10px}
+  .century span{font-size:12.5px; color:var(--green-d); font-weight:600; white-space:nowrap}
+  .century i{flex:1; height:1px; background:linear-gradient(90deg,var(--line),transparent); display:block}
+
+  .card{
+    background:var(--card); border:1px solid var(--line); border-right-width:4px; border-right-style:solid;
+    border-radius:12px; padding:10px 12px; margin:0 0 9px; cursor:pointer;
+    box-shadow:0 1px 2px rgba(20,40,30,.05);
+  }
+  .card .row{display:flex; justify-content:space-between; align-items:baseline; gap:8px}
+  .card h3{font-size:15px; margin:0; font-weight:600}
+  .card h3 .kunya{font-size:11.5px; color:var(--muted); font-weight:400; margin-inline-start:6px}
+  .card .death{font-size:12px; color:var(--green-d); background:#eef3ee; border:1px solid #d8e2d6; border-radius:8px; padding:2px 7px; white-space:nowrap}
+  .card .sub{font-size:11.5px; color:var(--muted); margin:5px 0 0; display:flex; flex-wrap:wrap; gap:5px}
+  .tag{background:#f1ece0; border:1px solid var(--line); border-radius:999px; padding:2px 8px; font-size:10.5px; color:#4a5a50}
+  .badges{display:flex; flex-wrap:wrap; gap:4px; margin-top:7px}
+  .badge{font-size:10px; padding:2px 7px; border-radius:6px; background:#eef2ec; border:1px solid #d9e3d6; color:#264a3a}
+  .badge.gold{background:#fbf1d9; border-color:#e6cf9d; color:#7a5a12}
+  .body{display:none; margin-top:10px; border-top:1px dashed var(--line); padding-top:9px}
+  .card.open .body{display:block}
+  .kv{font-size:12px; line-height:1.75; margin:0 0 7px}
+  .kv b{color:var(--green-d); font-weight:600}
+  .lab{display:block; font-size:10.5px; color:var(--gold); letter-spacing:.4px; margin:9px 0 4px; font-weight:600}
+  .chips{display:flex; flex-wrap:wrap; gap:5px}
+  .chip{font:inherit; font-size:11px; padding:4px 9px; border-radius:999px; border:1px solid var(--line); background:#fff; color:#33483d}
+  button.chip{cursor:pointer}
+  button.chip:hover{background:#f3f7f1; border-color:#bcd2c2}
+
+  /* ألوان الدرجات (بطاقات) */
+  .k-S{border-right-color:#b8862b} .k-TT{border-right-color:#0d5a41} .k-T{border-right-color:#3a8a66}
+  .k-M{border-right-color:#2b7f95} .k-X{border-right-color:#b4611f} .k-D{border-right-color:#8a6d2f}
+  .k-W{border-right-color:#a33} .k-0{border-right-color:#9a9a9a}
+
+  /* الشجرة */
+  .gcontrols{display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:9px}
+  .gcontrols button{font:inherit; font-size:12px; padding:6px 11px; border-radius:9px; border:1px solid var(--line); background:#fff; cursor:pointer}
+  .gcontrols button.on{background:var(--green); color:#fff; border-color:var(--green)}
+  #graphWrap{overflow:auto; border:1px solid var(--line); border-radius:12px; background:#fffdf7; max-height:72vh}
+  svg{display:block}
+  svg .band{fill:#f7f4ea}
+  svg .band.alt{fill:#f2efe2}
+  svg .laylab{font-size:12px; fill:#8a7f63; font-weight:600}
+  svg .edge{fill:none; stroke:#b9a97f; stroke-width:1; opacity:.5}
+  svg .edge.hl{stroke:#0d5a41; stroke-width:2.2; opacity:1}
+  svg .edge.dim{opacity:.08}
+  svg .node{cursor:pointer}
+  svg .node circle{stroke:#fffdf7; stroke-width:1.6}
+  svg .node text{font-size:9px; fill:#3b4a41; pointer-events:none}
+  svg .node:hover text{fill:#000; font-weight:600}
+  svg .node.dim{opacity:.16}
+  svg .node.sel circle{stroke:#b8862b; stroke-width:3}
+  svg .n-S circle{fill:#b8862b} svg .n-TT circle{fill:#0d5a41} svg .n-T circle{fill:#3a8a66}
+  svg .n-M circle{fill:#2b7f95} svg .n-X circle{fill:#b4611f} svg .n-D circle{fill:#8a6d2f}
+  svg .n-W circle{fill:#a33} svg .n-0 circle{fill:#8d8d8d}
+  svg.nolabels .node text{display:none}
+  .legend{display:flex; flex-wrap:wrap; gap:9px; margin-top:10px; font-size:11px; color:#4d5f54}
+  .legend i{display:inline-block; width:9px; height:9px; border-radius:50%; margin-inline-end:5px; vertical-align:middle}
+
+  /* الأسانيد */
+  .chain{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 13px; margin-bottom:12px}
+  .chain h3{font-size:15.5px; margin:0 0 6px; color:var(--green-d)}
+  .chain .ctext{font-size:12.5px; line-height:1.9; color:#2a3a31; margin:8px 0}
+  .chain .csrc{font-size:11px; color:var(--muted); margin:0 0 10px}
+  .route{border-top:1px dashed var(--line); padding-top:9px; margin-top:9px}
+  .rnote{font-size:11.5px; color:#4c5f54; margin-bottom:7px}
+  .rpath{display:flex; flex-wrap:wrap; align-items:center; gap:5px}
+  .nodechip{display:flex; flex-direction:column; align-items:center; gap:1px; font:inherit; cursor:pointer;
+    border:1px solid var(--line); background:#fff; border-radius:10px; padding:5px 9px; min-width:78px}
+  .nodechip .nn{font-size:11.5px; color:#22352b}
+  .nodechip .nd{font-size:9.5px; color:var(--muted)}
+  .nodechip.b-S{border-color:#e0c793; background:#fdf8ec} .nodechip.b-TT{border-color:#b9d3c4; background:#f2f8f4}
+  .nodechip.b-M{border-color:#b6d4dc; background:#f1f8fa} .nodechip.b-X{border-color:#e5c1a3; background:#fdf4ec}
+  .nodechip.b-D{border-color:#d9cba4; background:#faf7ee}
+  .arrow{color:var(--gold); font-size:13px}
+
+  /* لوحة الترجمة */
+  #panel{position:fixed; inset:auto 0 0 0; z-index:60; background:var(--card);
+    border-top:3px solid var(--gold); border-radius:18px 18px 0 0; box-shadow:0 -10px 30px rgba(0,0,0,.22);
+    max-height:76vh; overflow:auto; padding:14px 15px 30px; transform:translateY(110%); transition:transform .22s ease}
+  #panel.open{transform:none}
+  #panelClose{position:absolute; top:8px; left:10px; font:inherit; font-size:16px;
+    width:30px; height:30px; border-radius:50%; border:1px solid var(--line); background:#fff; cursor:pointer}
+  #panel h2{font-size:17px; margin:0 0 2px; color:var(--green-d)}
+  #panel .kunya{font-size:12px; color:var(--muted)}
+  #panel .dfull{font-size:12px; color:#3d5044; margin:8px 0}
+  #panel .dmeta{display:flex; flex-wrap:wrap; gap:5px; margin-bottom:4px}
+  #panel .gradebox{font-size:12.5px; line-height:1.7; background:#f7f5ec; border:1px solid var(--line); border-radius:10px; padding:8px 10px}
+  #panel .src{font-size:10.5px; color:var(--muted); margin-top:5px}
+  #panel .note{font-size:12px; line-height:1.8; color:#38493f; margin:0}
+  #panel .badge{margin-inline-end:3px}
+
+  /* المنهج */
+  .prose{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px 16px; font-size:12.8px; line-height:1.95}
+  .prose h2{font-size:15px; color:var(--green-d); margin:18px 0 6px}
+  .prose h2:first-child{margin-top:0}
+  .prose ul{margin:6px 0 6px; padding-inline-start:18px}
+  .prose li{margin:4px 0}
+  .prose code{background:#f1ece0; border:1px solid var(--line); border-radius:5px; padding:1px 5px; font-size:11.5px}
+  .warn{background:#fdf5e6; border:1px solid #e8d3a6; border-radius:10px; padding:10px 12px; font-size:12px; line-height:1.85; color:#6d5320}
+  .err{background:#fdecec; border:1px solid #e6b3b3; color:#7b2222; border-radius:10px; padding:12px; font-size:12.5px; line-height:1.8}
+  .btnrow{display:flex; gap:8px; flex-wrap:wrap; margin-top:12px}
+  .btnrow button{font:inherit; font-size:12px; padding:8px 12px; border-radius:10px; border:1px solid var(--green); background:var(--green); color:#fff; cursor:pointer}
+  .btnrow button.ghost{background:#fff; color:var(--green-d)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="top">
+    <h1>شجرة السند
+      <small>موسوعة رواة الحديث: تراجمهم وأحكام أئمة الجرح والتعديل فيهم، وأسانيد الكتب الستة</small>
+    </h1>
+  </div>
+  <div class="stats" id="stats"></div>
+</header>
+
+<nav class="tabs">
+  <button data-view="timeline" class="on">الخط الزمني</button>
+  <button data-view="graph">شجرة السند</button>
+  <button data-view="chains">الأسانيد المشهورة</button>
+  <button data-view="method">المنهج والمصادر</button>
+</nav>
+
+<main>
+  <section id="view-timeline" class="on">
+    <div class="filters">
+      <input id="q" type="search" placeholder="ابحث باسم الراوي أو كنيته أو حكمه…">
+      <select id="fLayer"></select>
+      <select id="fBook"></select>
+      <select id="fGrade"></select>
+    </div>
+    <p class="hintline" id="countline"></p>
+    <div id="timeline"></div>
+  </section>
+
+  <section id="view-graph">
+    <div class="gcontrols">
+      <button id="zIn">تكبير +</button>
+      <button id="zOut">تصغير −</button>
+      <button id="zReset">الحجم الأصلي</button>
+      <button id="tLabels" class="on">إظهار الأسماء</button>
+      <button id="tReset">إلغاء التحديد</button>
+    </div>
+    <p class="hintline">كل صف = طبقة زمنية (من النبي ﷺ في الأعلى إلى الأئمة الجامعين في الأسفل). الخطوط = علاقات الرواية (الشيخ والتلميذ). اضغط على أي راوٍ لتُبرز الروابط المباشرة وتظهر ترجمته.</p>
+    <div id="graphWrap"><svg id="graph" xmlns="http://www.w3.org/2000/svg"></svg></div>
+    <div class="legend" id="legend"></div>
+  </section>
+
+  <section id="view-chains">
+    <p class="hintline">أسانيدُ أشهر الأحاديث، مرتّبة من الصحابي إلى الجامع، مع درجة الحديث ومصدره. اضغط على أي راوٍ لعرض ترجمته.</p>
+    <div id="chains"></div>
+  </section>
+
+  <section id="view-method">
+    <div class="prose" id="methodBox">
+      <h2>ما هذه القاعدة؟</h2>
+      <p>قاعدة بيانات تحريرية لرواة الحديث النبوي، تجمع في ترجمةٍ واحدة: الاسم والكنية والنسبة، والطبقة الزمنية، والوفاة، والبلدة، وحكم أئمة الجرح والتعديل في الراوي مع مصدره، وشيوخه وتلاميذه، وموضع حديثه في كتب الأئمة الستة (الرمز)، وفائدةً موجزة. ومن هذه التراجم بُنيت «شجرة السند» التي تربط الرواة بعلاقات الشيخ والتلميذ.</p>
+      <p>الترتيب الزمني بالوفيات (هجريًا)، وعند التقاء الوفيات يُرتَّب الأدقُّ طبقةً أولًا، حتى تظهر الأجيال المتعاصرة متجاورة.</p>
+
+      <h2>معنى الرموز</h2>
+      <ul>
+        <li><code>ع</code> أخرج له أصحاب الكتب الستة (البخاري ومسلم وأبو داود والترمذي والنسائي وابن ماجه).</li>
+        <li><code>خ</code> البخاري، <code>م</code> مسلم، <code>د</code> أبو داود، <code>ت</code> الترمذي، <code>س</code> النسائي، <code>ق</code> ابن ماجه، <code>أ</code> مسند أحمد، <code>و</code> موطأ مالك.</li>
+        <li>رموز الكتب مأخوذة من اصطلاح كتب الرجال (تقريب التهذيب وتهذيب الكمال) ومعناها: أخرج له ذلك الإمام.</li>
+      </ul>
+
+      <h2>درجات الرواة</h2>
+      <ul>
+        <li><b>صحابي</b>: كل الصحابة عدول عند أهل السنة، والكلام فيهم في الضبط لا في العدالة.</li>
+        <li><b>ثقة ثبت / حافظ</b>: أعلى درجات التعديل، ويُحتجّ بحديثه.</li>
+        <li><b>ثقة</b>: يُحتجّ به.</li>
+        <li><b>ثقة لكنه يدلس أو يرسل</b>: يحتج بحديثه إذا صرّح بالسماع أو ثبت الوصل من طريق آخر.</li>
+        <li><b>صدوق</b>: يُحتجّ به عند المحدثين في الشواهد والمتابعات، ويُحتج بحديثه إذا توبع.</li>
+        <li><b>مختلف فيه</b>: وُثّق وطُعن فيه، ويُرجَّح بقول الجمهور أو بتصحيح الأئمة لحديثه.</li>
+      </ul>
+
+      <h2>حدود العمل وحدوده العلمية</h2>
+      <div class="warn">
+        <p>١) كتب الرجال تضم آلاف التراجم (في تقريب التهذيب أكثر من عشرة آلاف ترجمة)، ولا يمكن الجزم بإحصاء «كل الرواة» في ملف واحد. هذه القاعدة تغطي عصبَ أسانيد الكتب الستة: من الصحابة إلى الأئمة الجامعين (نحو مئة ترجمة)، وهي المطلوبة لرسم شجرة السند.</p>
+        <p>٢) «درجة الحديث» غير «درجة الراوي»: قد يكون الراوي ثقة ويأتي من طريق آخر ما يعلّ الحديث، وقد يكون صدوقًا ويُحسَّن حديثه. درجات الأحاديث المذكورة في تبويب «الأسانيد المشهورة» منقولة من مصادرها (متفق عليه ونحوه)، وما لم يُنصّ على درجته فمرجعه الكتب المخرّجة له.</p>
+        <p>٣) التراجم مأخوذة من المصادر المذكورة أدناه، وفي مواضع الاختلاف نُصّ عليه في «فائدة». يُستحسن التحقق من المطبوعات المحققة عند التوثيق العلمي، فالملف اجتهادٌ في الجمع والترتيب لا بديلٌ عن كتب الرجال.</p>
+        <p>٤) الروابط بين الرواة أثبتنا فيها ما هو مشهور في تراجمهم وأسانيدهم؛ وحيث لم يتيسر الجزم بشيخٍ ما اقتصرنا على الثابت.</p>
+      </div>
+
+      <h2>المصادر</h2>
+      <ul id="srcList"></ul>
+
+      <div class="btnrow">
+        <button id="exportBtn">تنزيل البيانات (JSON)</button>
+        <button class="ghost" id="topBtn">إلى أعلى الصفحة</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="panel" aria-live="polite">
+  <button id="panelClose" aria-label="إغلاق">×</button>
+  <div id="panelBody"></div>
+</div>
+
+<script src="data.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var NAR = window.NARRATORS || [];
+  var LAY = window.LAYERS || [];
+  var CH  = window.CHAINS || [];
+  var SRC = window.SOURCES || [];
+
+  function el(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+    });
+  }
+  function ar(n) {
+    return String(n).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[+d]; });
+  }
+
+  if (!NAR.length) {
+    el("timeline").innerHTML = '<div class="err">لم يتم تحميل ملف البيانات <b>data.js</b>. تأكد أن ملفَي <b>data.js</b> و<b>الشجرة.html</b> في المجلد نفسه، ثم أعد فتح الصفحة.</div>';
+    return;
+  }
+
+  /* ---------------- فهارس ---------------- */
+  var byId = {};
+  NAR.forEach(function (x) { byId[x.id] = x; });
+
+  var kids = {};
+  NAR.forEach(function (x) { kids[x.id] = []; });
+  var edges = [];
+  NAR.forEach(function (x) {
+    (x.from || []).forEach(function (p) {
+      if (byId[p]) {
+        kids[p].push(x.id);
+        edges.push({ s: p, t: x.id });
+      }
+    });
+  });
+
+  var GRADE = {
+    S:  { label: "صحابي", cls: "S",  color: "#b8862b", hint: "صحابي جليل، والصحابة عدول" },
+    TT: { label: "ثقة ثبت / حافظ", cls: "TT", color: "#0d5a41", hint: "أعلى درجات التعديل" },
+    T:  { label: "ثقة", cls: "T",  color: "#3a8a66", hint: "يُحتجّ بحديثه" },
+    M:  { label: "ثقة لكنه يدلس/يرسل", cls: "M", color: "#2b7f95", hint: "يُحتجّ به إذا صرّح بالسماع" },
+    X:  { label: "مختلف فيه", cls: "X", color: "#b4611f", hint: "وُثّق وطُعن فيه، والراجح ما رجّحه الجمهور" },
+    D:  { label: "صدوق", cls: "D", color: "#8a6d2f", hint: "يُحتجّ به في المتابعات والشواهد" },
+    W:  { label: "ضعيف", cls: "W", color: "#a33", hint: "لا يُحتجّ به" }
+  };
+
+  var BOOKS = {
+    "ع": ["الستة", "أخرج له أصحاب الكتب الستة"],
+    "خ": ["البخاري", "أخرج له البخاري"],
+    "م": ["مسلم", "أخرج له مسلم"],
+    "د": ["أبو داود", "أخرج له أبو داود"],
+    "ت": ["الترمذي", "أخرج له الترمذي"],
+    "س": ["النسائي", "أخرج له النسائي"],
+    "ق": ["ابن ماجه", "أخرج له ابن ماجه"],
+    "أ": ["أحمد", "أخرج له أحمد في المسند"],
+    "و": ["الموطأ", "أخرج له مالك في الموطأ"]
+  };
+
+  function layerName(lay) {
+    for (var i = 0; i < LAY.length; i++) { if (LAY[i].id === lay) return LAY[i].n; }
+    return "";
+  }
+  function gradeOf(x) { return GRADE[x.g] || { label: x.grade || "", cls: "0", color: "#8d8d8d" }; }
+
+  function bookBadges(s) {
+    if (!s) return "";
+    var out = "";
+    for (var i = 0; i < s.length; i++) {
+      var b = BOOKS[s[i]];
+      if (b) out += '<span class="badge" title="' + esc(b[1]) + '">' + esc(b[0]) + "</span>";
+    }
+    return out;
+  }
+  function bookNames(s) {
+    if (!s) return "";
+    var out = [];
+    for (var i = 0; i < s.length; i++) if (BOOKS[s[i]]) out.push(BOOKS[s[i]][0]);
+    return out.join("، ");
+  }
+
+  /* ---------------- الإحصاءات ---------------- */
+  function renderStats() {
+    el("stats").innerHTML =
+      '<span class="stat">الرواة <b>' + ar(NAR.length) + "</b></span>" +
+      '<span class="stat">علاقات الرواية <b>' + ar(edges.length) + "</b></span>" +
+      '<span class="stat">الطبقات <b>' + ar(LAY.length) + "</b></span>" +
+      '<span class="stat">أسانيد مشهورة <b>' + ar(CH.length) + "</b></span>";
+  }
+
+  /* ---------------- لوحة الترجمة ---------------- */
+  var panel = el("panel"), panelBody = el("panelBody");
+  function closePanel() { panel.classList.remove("open"); }
+  el("panelClose").addEventListener("click", closePanel);
+
+  function chipLink(x) {
+    return '<button class="chip" data-go="' + esc(x.id) + '">' + esc(x.n) + "</button>";
+  }
+
+  function detailHTML(x, noHead) {
+    var g = gradeOf(x);
+    var ups = (x.from || []).filter(function (p) { return byId[p]; }).map(function (p) { return byId[p]; });
+    var dns = (kids[x.id] || []).map(function (c) { return byId[c]; });
+    var COL = { bukhari: "البخاري", muslim: "مسلم", abu_dawud: "أبو داود", tirmidhi: "الترمذي", nasai: "النسائي", ibn_majah: "ابن ماجه" };
+    var h = "";
+    if (!noHead) {
+      h += "<h2>" + esc(x.n) + "</h2>";
+      if (x.kunya) h += '<span class="kunya">' + esc(x.kunya) + "</span>";
+    }
+    if (x.full) h += '<p class="dfull">' + esc(x.full) + "</p>";
+    h += '<div class="dmeta">' +
+         '<span class="tag">' + esc(layerName(x.lay)) + "</span>" +
+         '<span class="tag">الوفاة ' + ar(x.dn) + "هـ</span>" +
+         (x.city ? '<span class="tag">' + esc(x.city) + "</span>" : "") +
+         "</div>";
+
+    h += '<span class="lab">الحكم فيه</span><div class="gradebox">' +
+         '<span class="badge gold">' + esc(g.label) + "</span> " + esc(x.grade || "") +
+         (x.src ? '<div class="src">المصدر: ' + esc(x.src) + "</div>" : "") +
+         "</div>";
+
+    var bn = bookNames(x.books);
+    if (bn) h += '<span class="lab">أخرج له</span><div>' + bookBadges(x.books) + '<div class="src">' + esc(bn) + "</div></div>";
+
+    if (ups.length) {
+      h += '<span class="lab">شيوخه (' + ar(ups.length) + ")</span><div class=\"chips\">" +
+           ups.map(chipLink).join("") + "</div>";
+    }
+    if (dns.length) {
+      h += '<span class="lab">تلاميذه (' + ar(dns.length) + ")</span><div class=\"chips\">" +
+           dns.map(chipLink).join("") + "</div>";
+    }
+    if (x.note) h += '<span class="lab">فائدة</span><p class="note">' + esc(x.note) + "</p>";
+    var cols = dns.filter(function (d) { return COL[d.id]; });
+    if (cols.length) {
+      h += '<span class="lab">شيخ لهم</span><div class="chips">' +
+        cols.map(function (d) { return '<span class="chip">' + COL[d.id] + "</span>"; }).join("") + "</div>";
+    }
+    return h;
+  }
+
+  function openPanel(x) {
+    panelBody.innerHTML = detailHTML(x);
+    panel.classList.add("open");
+    panel.scrollTop = 0;
+  }
+
+  document.addEventListener("click", function (e) {
+    var go = e.target.closest ? e.target.closest("[data-go]") : null;
+    if (go) {
+      var x = byId[go.getAttribute("data-go")];
+      if (x) {
+        openPanel(x);
+        if (el("view-graph").classList.contains("on")) focusNarrator(x.id);
+      }
+      return;
+    }
+  });
+
+  /* ---------------- الخط الزمني ---------------- */
+  var qBox = el("q"), fLayer = el("fLayer"), fBook = el("fBook"), fGrade = el("fGrade");
+
+  (function buildFilters() {
+    var lo = '<option value="">كل الطبقات</option>';
+    LAY.forEach(function (L) {
+      lo += '<option value="' + L.id + '">' + esc(L.n) + "</option>";
+    });
+    fLayer.innerHTML = lo;
+
+    var bo = '<option value="">كل الكتب</option>';
+    ["ع", "خ", "م", "د", "ت", "س", "ق", "أ", "و"].forEach(function (k) {
+      if (BOOKS[k]) bo += '<option value="' + k + '">' + esc(BOOKS[k][0]) + "</option>";
+    });
+    fBook.innerHTML = bo;
+
+    var go = '<option value="">كل الدرجات</option>';
+    ["S", "TT", "T", "M", "X", "D", "W"].forEach(function (k) {
+      go += '<option value="' + k + '">' + esc(GRADE[k].label) + "</option>";
+    });
+    fGrade.innerHTML = go;
+  })();
+
+  function matches(x, q, lay, book, gr) {
+    if (lay !== "" && String(x.lay) !== lay) return false;
+    if (gr !== "" && x.g !== gr) return false;
+    if (book !== "") {
+      var bs = x.books || "";
+      if (bs.indexOf(book) === -1 && bs.indexOf("ع") === -1) return false;
+    }
+    if (q) {
+      var hay = [x.n, x.full, x.kunya, x.city, x.grade, x.note, x.src, layerName(x.lay)].join(" ");
+      if (hay.indexOf(q) === -1) return false;
+    }
+    return true;
+  }
+
+  function renderTimeline() {
+    var q = qBox.value.trim();
+    var lay = fLayer.value, book = fBook.value, gr = fGrade.value;
+
+    var list = NAR.filter(function (x) { return matches(x, q, lay, book, gr); });
+    list.sort(function (a, b) {
+      if (a.dn !== b.dn) return a.dn - b.dn;
+      if (a.lay !== b.lay) return a.lay - b.lay;
+      return a.n.localeCompare(b.n, "ar");
+    });
+
+    el("countline").textContent = "عدد الرواة في هذا العرض: " + ar(list.length) + " من " + ar(NAR.length) +
+      " — مرتّبون بالوفاة من الأقدم إلى الأحدث.";
+
+    var CN = ["الأول", "الثاني", "الثالث", "الرابع", "الخامس", "السادس"];
+    var out = "", cur = 0;
+    list.forEach(function (x) {
+      var c = Math.max(1, Math.ceil(x.dn / 100));
+      if (c !== cur) {
+        if (cur !== 0) out += "</div>";
+        cur = c;
+        out += '<div class="century"><span>القرن ' + CN[c - 1] + " الهجري</span><i></i></div><div>";
+      }
+      var g = gradeOf(x);
+      out += '<article class="card k-' + esc(g.cls) + '">' +
+        '<div class="row"><div><h3>' + esc(x.n) +
+        (x.kunya ? '<span class="kunya">' + esc(x.kunya) + "</span>" : "") +
+        '</h3></div><span class="death">' + ar(x.dn) + "هـ</span></div>" +
+        '<p class="sub"><span class="tag">' + esc(layerName(x.lay)) + "</span>" +
+        (x.city ? '<span class="tag">' + esc(x.city) + "</span>" : "") +
+        '<span class="tag">' + esc(g.label) + "</span>" +
+        (x.books ? '<span class="tag">في: ' + esc(bookNames(x.books)) + "</span>" : "") +
+        "</p>" +
+        '<div class="badges">' + bookBadges(x.books) + "</div>" +
+        '<div class="body">' + detailHTML(x, true) + "</div>" +
+        "</article>";
+    });
+    if (cur !== 0) out += "</div>";
+    el("timeline").innerHTML = out || '<p class="hintline">لا نتائج مطابقة.</p>';
+  }
+
+  el("timeline").addEventListener("click", function (e) {
+    var card = e.target.closest ? e.target.closest(".card") : null;
+    if (!card) return;
+    if (e.target.closest("[data-go]")) return;
+    card.classList.toggle("open");
+  });
+
+  [qBox, fLayer, fBook, fGrade].forEach(function (c) {
+    c.addEventListener("input", renderTimeline);
+    c.addEventListener("change", renderTimeline);
+  });
+
+  /* ---------------- الشجرة ---------------- */
+  var svg = el("graph");
+  var GW = 0, GH = 0, gscale = 1, graphBuilt = false, selected = null;
+  var POS = {};
+
+  function svgScale() {
+    svg.style.width = (GW * gscale) + "px";
+    svg.style.height = (GH * gscale) + "px";
+  }
+
+  function computeOrder() {
+    var rows = {};
+    LAY.forEach(function (L) { rows[L.id] = []; });
+    NAR.forEach(function (x) { if (rows[x.lay]) rows[x.lay].push(x.id); });
+    LAY.forEach(function (L) {
+      rows[L.id].sort(function (a, b) {
+        var d = byId[a].dn - byId[b].dn;
+        return d !== 0 ? d : a.localeCompare(b);
+      });
+    });
+
+    var ord = {};
+    LAY.forEach(function (L) { ord[L.id] = rows[L.id].slice(); });
+
+    function idxMap() {
+      var m = {};
+      LAY.forEach(function (L) { ord[L.id].forEach(function (id, i) { m[id] = i; }); });
+      return m;
+    }
+
+    for (var it = 0; it < 4; it++) {
+      var m = idxMap();
+      LAY.forEach(function (L) {
+        var arr = ord[L.id], key = {};
+        arr.forEach(function (id) {
+          var ps = (byId[id].from || []).filter(function (p) { return byId[p] && m[p] !== undefined; });
+          if (ps.length) {
+            var s = 0;
+            ps.forEach(function (p) { s += m[p]; });
+            key[id] = s / ps.length;
+          } else { key[id] = m[id]; }
+        });
+        arr.sort(function (a, b) { return key[a] - key[b]; });
+      });
+
+      m = idxMap();
+      for (var li = LAY.length - 1; li >= 0; li--) {
+        var L2 = LAY[li], arr2 = ord[L2.id], key2 = {};
+        arr2.forEach(function (id) {
+          var cs = kids[id] || [], s2 = 0, n2 = 0;
+          cs.forEach(function (c) { if (m[c] !== undefined) { s2 += m[c]; n2++; } });
+          key2[id] = n2 ? s2 / n2 : m[id];
+        });
+        arr2.sort(function (a, b) { return key2[a] - key2[b]; });
+        m = idxMap();
+      }
+    }
+    return ord;
+  }
+
+  function buildGraph() {
+    var ord = computeOrder();
+    var maxCount = 1;
+    LAY.forEach(function (L) { maxCount = Math.max(maxCount, ord[L.id].length); });
+
+    var SP = 78, ROWH = 178, PAD = 58;
+    GW = maxCount * SP + 2 * PAD;
+    GH = LAY.length * ROWH + 2 * PAD;
+    svg.setAttribute("viewBox", "0 0 " + GW + " " + GH);
+
+    var bands = "";
+    LAY.forEach(function (L, li) {
+      var y = PAD + li * ROWH - 34;
+      bands += '<rect class="band' + (li % 2 ? " alt" : "") + '" x="0" y="' + y +
+        '" width="' + GW + '" height="' + ROWH + '"></rect>' +
+        '<text class="laylab" x="' + (GW - 10) + '" y="' + (y + 18) + '" text-anchor="end">' +
+        esc(L.n) + "</text>";
+    });
+
+    POS = {};
+    LAY.forEach(function (L, li) {
+      var arr = ord[L.id];
+      var totalW = arr.length * SP;
+      var startX = (GW - totalW) / 2 + SP / 2;
+      var y = PAD + li * ROWH + 34;
+      arr.forEach(function (id, i) { POS[id] = { x: startX + i * SP, y: y }; });
+    });
+
+    var edgeStr = "";
+    edges.forEach(function (e) {
+      var p = POS[e.s], c = POS[e.t];
+      if (!p || !c) return;
+      var dy = c.y - p.y;
+      edgeStr += '<path class="edge" data-s="' + esc(e.s) + '" data-t="' + esc(e.t) +
+        '" d="M' + p.x + " " + p.y +
+        " C" + p.x + " " + (p.y + dy * 0.45) + " " + c.x + " " + (c.y - dy * 0.45) +
+        " " + c.x + " " + c.y + '"></path>';
+    });
+
+    var nodeStr = "";
+    NAR.forEach(function (x) {
+      var p = POS[x.id];
+      if (!p) return;
+      var g = gradeOf(x);
+      nodeStr += '<g class="node n-' + esc(g.cls) + '" data-id="' + esc(x.id) + '">' +
+        '<circle cx="' + p.x + '" cy="' + p.y + '" r="7"></circle>' +
+        '<text x="' + (p.x + 10) + '" y="' + (p.y + 4) + '" transform="rotate(45 ' + p.x + " " + p.y + ')">' +
+        esc(x.n) + "</text>" +
+        "<title>" + esc(x.n + " — " + ar(x.dn) + "هـ — " + (layerName(x.lay) || "")) + "</title></g>";
+    });
+
+    svg.innerHTML = bands + '<g class="edges">' + edgeStr + "</g>" + '<g class="nodes">' + nodeStr + "</g>";
+    graphBuilt = true;
+    svgScale();
+    if (selected) focusNarrator(selected);
+  }
+
+  function focusNarrator(id) {
+    selected = id;
+    var rel = {};
+    rel[id] = 1;
+    (byId[id].from || []).forEach(function (p) { if (byId[p]) rel[p] = 1; });
+    (kids[id] || []).forEach(function (c) { rel[c] = 1; });
+
+    Array.prototype.forEach.call(svg.querySelectorAll(".node"), function (n) {
+      var nid = n.getAttribute("data-id");
+      n.classList.toggle("dim", !rel[nid]);
+      n.classList.toggle("sel", nid === id);
+    });
+    Array.prototype.forEach.call(svg.querySelectorAll(".edge"), function (e) {
+      var s = e.getAttribute("data-s"), t = e.getAttribute("data-t");
+      var on = (s === id || t === id);
+      e.classList.toggle("hl", on);
+      e.classList.toggle("dim", !on);
+    });
+  }
+
+  function clearFocus() {
+    selected = null;
+    Array.prototype.forEach.call(svg.querySelectorAll(".node"), function (n) {
+      n.classList.remove("dim"); n.classList.remove("sel");
+    });
+    Array.prototype.forEach.call(svg.querySelectorAll(".edge"), function (e) {
+      e.classList.remove("dim"); e.classList.remove("hl");
+    });
+  }
+
+  svg.addEventListener("click", function (e) {
+    var g = e.target.closest ? e.target.closest(".node") : null;
+    if (!g) return;
+    var id = g.getAttribute("data-id");
+    if (!byId[id]) return;
+    focusNarrator(id);
+    openPanel(byId[id]);
+  });
+
+  el("zIn").addEventListener("click", function () {
+    gscale = Math.min(1.9, gscale + 0.18); svgScale();
+  });
+  el("zOut").addEventListener("click", function () {
+    gscale = Math.max(0.5, gscale - 0.18); svgScale();
+  });
+  el("zReset").addEventListener("click", function () { gscale = 1; svgScale(); });
+  el("tReset").addEventListener("click", clearFocus);
+  el("tLabels").addEventListener("click", function () {
+    var on = svg.classList.toggle("nolabels");
+    this.classList.toggle("on", !on);
+  });
+
+  (function buildLegend() {
+    var keys = ["S", "TT", "T", "M", "X", "D"];
+    el("legend").innerHTML = keys.map(function (k) {
+      return '<span><i style="background:' + GRADE[k].color + '"></i>' + esc(GRADE[k].label) + "</span>";
+    }).join("") + '<span><i style="background:#b8862b"></i>الإطار الذهبي = الراوي المحدَّد</span>';
+  })();
+
+  /* ---------------- الأسانيد ---------------- */
+  function renderChains() {
+    var out = "";
+    CH.forEach(function (ch) {
+      out += '<article class="chain"><h3>' + esc(ch.title) + "</h3>" +
+        '<div class="badges"><span class="badge gold">' + esc(ch.grade) + "</span></div>" +
+        '<p class="ctext">' + esc(ch.text) + "</p>" +
+        '<div class="csrc">' + esc(ch.src) + "</div>";
+      (ch.routes || []).forEach(function (r) {
+        out += '<div class="route"><div class="rnote">' + esc(r.note) + "</div><div class=\"rpath\">";
+        r.path.forEach(function (id, j) {
+          var x = byId[id];
+          if (!x) return;
+          var g = gradeOf(x);
+          out += '<button class="nodechip b-' + esc(g.cls) + '" data-go="' + esc(id) + '">' +
+            '<span class="nn">' + esc(x.n) + '</span><span class="nd">' + ar(x.dn) + "هـ</span></button>";
+          if (j < r.path.length - 1) out += '<span class="arrow">↓</span>';
+        });
+        out += "</div></div>";
+      });
+      out += "</article>";
+    });
+    el("chains").innerHTML = out || '<p class="hintline">لا أسانيد مضافة بعد.</p>';
+  }
+
+  /* ---------------- التبويبات ---------------- */
+  var tabs = document.querySelectorAll("nav.tabs button");
+  Array.prototype.forEach.call(tabs, function (b) {
+    b.addEventListener("click", function () {
+      var v = b.getAttribute("data-view");
+      Array.prototype.forEach.call(tabs, function (o) { o.classList.toggle("on", o === b); });
+      ["timeline", "graph", "chains", "method"].forEach(function (id) {
+        el("view-" + id).classList.toggle("on", id === v);
+      });
+      if (v === "graph" && !graphBuilt) buildGraph();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  });
+
+  /* ---------------- المنهج ---------------- */
+  el("srcList").innerHTML = SRC.map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("");
+  el("topBtn").addEventListener("click", function () { window.scrollTo({ top: 0, behavior: "smooth" }); });
+  el("exportBtn").addEventListener("click", function () {
+    try {
+      var data = { layers: LAY, narrators: NAR, chains: CH, sources: SRC };
+      var blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "narrators.json";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+    } catch (err) {
+      alert("تعذر التنزيل على هذا المتصفح.");
+    }
+  });
+
+  /* ---------------- الإقلاع ---------------- */
+  renderStats();
+  renderTimeline();
+  renderChains();
+})();
+</script>
+</body>
+</html>
