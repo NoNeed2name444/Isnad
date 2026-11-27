@@ -147,8 +147,8 @@
   /* لوحة الترجمة */
   #panel{position:fixed; inset:auto 0 0 0; z-index:60; background:var(--card);
     border-top:3px solid var(--gold); border-radius:18px 18px 0 0; box-shadow:0 -10px 30px rgba(0,0,0,.22);
-    max-height:76vh; overflow:auto; padding:14px 15px 30px; transform:translateY(110%); transition:transform .22s ease}
-  #panel.open{transform:none}
+    max-height:76vh; overflow:auto; padding:14px 15px 30px; transform:translateY(110%); visibility:hidden; transition:transform .22s ease, visibility .22s}
+  #panel.open{transform:none; visibility:visible}
   #panelClose{position:absolute; top:8px; left:10px; font:inherit; font-size:16px;
     width:30px; height:30px; border-radius:50%; border:1px solid var(--line); background:#fff; cursor:pointer}
   #panel h2{font-size:17px; margin:0 0 2px; color:var(--green-d)}
@@ -379,7 +379,19 @@
 
   function applyPatches() {
     var PAT = window.PATCH || [];
+    var drops = PAT.filter(function (p) { return p && p.drop; });
+    if (drops.length) {
+      NAR = NAR.filter(function (y) {
+        return !drops.some(function (d) {
+          if (d.id && y.id === d.id) return true;
+          if (d.n && y.n === d.n && (d.dn === undefined || Number(y.dn) === Number(d.dn))) return true;
+          return false;
+        });
+      });
+      window.NARRATORS = NAR;
+    }
     PAT.forEach(function (p) {
+      if (!p || p.drop) return;
       var x = null;
       if (p.id && byId[p.id]) x = byId[p.id];
       if (!x && p.n) {
@@ -389,7 +401,7 @@
       if (p.add) {
         Object.keys(p.add).forEach(function (k) {
           if (k === "src" || k === "note") {
-            var cur = String(x[k] || "");
+            var cur = String(x[k] || "").replace(/[\s؛،.]+$/, "");
             if (cur.indexOf(p.add[k]) === -1) x[k] = cur ? (cur + "؛ " + p.add[k]) : p.add[k];
           } else { x[k] = p.add[k]; }
         });
@@ -870,7 +882,7 @@
     var h = "<h2>" + esc(b.t) + "</h2>" +
       '<span class="kunya">' + esc(b.a) + (b.d ? " — ت " + ar(b.d) + "هـ" : "") + "</span>";
     if (b.n) h += '<p class="dfull">' + esc(b.n) + "</p>";
-    if (b.f) h += '<p class="dfull"><a class="klink" href="' + esc(b.f) + '" target="_blank" rel="noopener">نسخة النص في المشروع</a></p>';
+    if (b.f) h += '<p class="dfull"><a class="klink" href="' + esc(b.f) + '" target="_blank" rel="noopener">نسخة النص في المشروع (تنزيل)</a></p>';
     h += '<span class="lab">الرواة المجموعون من هذا الكتاب (' + ar(list.length) + ")</span>";
     h += '<div class="chips">' + list.map(function (x) {
       return '<button class="chip" data-go="' + esc(x.id) + '">' + esc(x.n) + " · " + ar(x.dn) + "هـ</button>";
