@@ -126,6 +126,8 @@
   .krow .kwho{font-size:11.5px; color:var(--muted); margin-top:3px}
   .klinks{display:flex; gap:6px; flex-wrap:wrap; margin-top:7px}
   .klink{font-size:10.5px; padding:3px 8px; border:1px solid var(--line); border-radius:7px; background:#fff; color:var(--green-d); text-decoration:none}
+  .bkchip{font:inherit; font-size:11.5px; padding:5px 10px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--green-d); cursor:pointer}
+  .bkchip b{color:#8a6d2f; font-weight:600; margin-inline-start:4px}
   .chain{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 13px; margin-bottom:12px}
   .chain h3{font-size:15.5px; margin:0 0 6px; color:var(--green-d)}
   .chain .ctext{font-size:12.5px; line-height:1.9; color:#2a3a31; margin:8px 0}
@@ -238,6 +240,9 @@
     </div>
     <p class="hintline" id="kutubCount"></p>
     <p class="hintline">فهرس كتب علم الرجال: الكتاب ومؤلفه وسنة وفاته. زر «صفحة الكتاب» يفتح الصفحة المحققة إن وُجدت، وإلا فابحث في ويكيبيديا أو المكتبة الشاملة.</p>
+    <h3 class="wgroup">المجمَّع كتابًا كتابًا (بلا تكرار للشخص)</h3>
+    <div id="bookStats" class="wlinks"></div>
+    <h3 class="wgroup">فهرس كتب علم الرجال</h3>
     <div id="kutubList"></div>
   </section>
 
@@ -462,6 +467,12 @@
 
     var bn = bookNames(x.books);
     if (bn) h += '<span class="lab">أخرج له</span><div>' + bookBadges(x.books) + '<div class="src">' + esc(bn) + "</div></div>";
+
+    var rb2 = booksOf(x);
+    if (rb2.length) {
+      h += '<span class="lab">ترجم له في</span><div class="chips">' +
+        rb2.map(function (b) { return '<span class="chip">' + esc(b.t) + "</span>"; }).join("") + "</div>";
+    }
 
     if (ups.length) {
       h += '<span class="lab">شيوخه (' + ar(ups.length) + ")</span><div class=\"chips\">" +
@@ -794,6 +805,58 @@
     el("chains").innerHTML = out || '<p class="hintline">لا أسانيد مضافة بعد.</p>';
   }
 
+  /* ---------------- الجمع كتابًا كتابًا ---------------- */
+  var RB = window.RIJAL_BOOKS || [];
+
+  function booksOf(x) {
+    var s = String(x.src || "");
+    var out = [];
+    RB.forEach(function (b) { if (b.k && s.indexOf(b.k) !== -1) out.push(b); });
+    return out;
+  }
+  function openPanelHTML(html) {
+    panelBody.innerHTML = html;
+    panel.classList.add("open");
+    panel.scrollTop = 0;
+  }
+  function renderBookIndex() {
+    var box = el("bookStats");
+    if (!box) return;
+    if (!RB.length) { box.innerHTML = '<p class="hintline">لا كتب مجموعها بعد.</p>'; return; }
+    box.innerHTML = RB.map(function (b) {
+      var n = 0;
+      NAR.forEach(function (x) {
+        var bs = booksOf(x);
+        for (var i = 0; i < bs.length; i++) { if (bs[i].id === b.id) { n++; break; } }
+      });
+      return '<button class="bkchip" data-book="' + esc(b.id) + '">' + esc(b.t) + " <b>" + ar(n) + "</b></button>";
+    }).join("");
+  }
+  function openBook(id) {
+    var b = null;
+    RB.forEach(function (y) { if (y.id === id) b = y; });
+    if (!b) return;
+    var list = NAR.filter(function (x) {
+      var bs = booksOf(x);
+      for (var i = 0; i < bs.length; i++) { if (bs[i].id === id) return true; }
+      return false;
+    });
+    list.sort(function (a, c) { return a.dn - c.dn; });
+    var h = "<h2>" + esc(b.t) + "</h2>" +
+      '<span class="kunya">' + esc(b.a) + (b.d ? " — ت " + ar(b.d) + "هـ" : "") + "</span>";
+    if (b.n) h += '<p class="dfull">' + esc(b.n) + "</p>";
+    h += '<span class="lab">الرواة المجموعون من هذا الكتاب (' + ar(list.length) + ")</span>";
+    h += '<div class="chips">' + list.map(function (x) {
+      return '<button class="chip" data-go="' + esc(x.id) + '">' + esc(x.n) + " · " + ar(x.dn) + "هـ</button>";
+    }).join("") + "</div>";
+    h += '<p class="note" style="margin-top:10px">الشخص الواحد يُذكر مرة واحدة بمعرّفه، وإن ترجم له في كتب أخرى ظهرت في بطاقته.</p>';
+    openPanelHTML(h);
+  }
+  document.addEventListener("click", function (e) {
+    var bk = e.target.closest ? e.target.closest("[data-book]") : null;
+    if (bk) { openBook(bk.getAttribute("data-book")); }
+  });
+
   /* ---------------- كتب الرجال ---------------- */
   var KUTUB = window.KUTUB || [];
   var kq = el("qKutub"), kfg = el("fKutubGroup");
@@ -1034,6 +1097,7 @@
   renderTimeline();
   renderChains();
   renderKutub();
+  renderBookIndex();
 
   (function bootExtra() {
     var saved = loadExtra();
