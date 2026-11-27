@@ -964,7 +964,8 @@
   })();
 
   /* ---------------- نص الكتاب كاملًا ---------------- */
-  var READER = null, readerLoading = false, readerFiles = [];
+  var RDB = {}, RFAIL = [], R_BUSY = {};
+  var readerFiles = [];
   for (var ri = 1; ri <= 21; ri++) {
     readerFiles.push("books/tadhkira/tabaqa-" + (ri < 10 ? "0" + ri : ri) + ".wiki");
   }
@@ -992,52 +993,72 @@
     return out;
   }
 
+  function fetchTab(n, cb) {
+    if (RDB[n]) { if (cb) cb(); return; }
+    if (R_BUSY[n]) { if (cb) setTimeout(cb, 400); return; }
+    R_BUSY[n] = 1;
+    fetch(readerFiles[n - 1]).then(function (r) {
+      if (!r.ok) throw new Error("http " + r.status);
+      return r.text();
+    }).then(function (t) {
+      RDB[n] = parseTabaqa(t, n);
+      delete R_BUSY[n];
+      if (cb) cb();
+    }).catch(function () {
+      if (RFAIL.indexOf(n) === -1) RFAIL.push(n);
+      delete R_BUSY[n];
+      if (cb) cb();
+    });
+  }
+
+  function loadedTabs() {
+    var c = 0, k;
+    for (k in RDB) c++;
+    return c;
+  }
+  function loadedEntries() {
+    var c = 0, k;
+    for (k in RDB) c += RDB[k].length;
+    return c;
+  }
+
   function loadReader() {
-    if (READER || readerLoading) return;
-    readerLoading = true;
-    el("readerList").innerHTML = '<p class="hintline">يُحمَّل نص الكتاب (إحدى وعشرون طبقة)…</p>';
-    var all = [], idx = 0;
-    function next() {
-      if (idx >= readerFiles.length) {
-        READER = all;
-        readerLoading = false;
-        var sel = el("fReaderTabaqa");
-        if (sel) {
-          var o = '<option value="">كل الطبقات</option>';
-          for (var t = 1; t <= 21; t++) { o += '<option value="' + t + '">الطبقة ' + ar(t) + "</option>"; }
-          sel.innerHTML = o;
-        }
-        renderReader();
-        return;
-      }
-      var f = readerFiles[idx];
-      idx++;
-      fetch(f).then(function (r) { return r.text(); }).then(function (t) {
-        var tab = Number(f.slice(-7, -5)) || 0;
-        Array.prototype.push.apply(all, parseTabaqa(t, tab));
-        next();
-      }).catch(function () { next(); });
-    }
-    next();
+    if (loadedTabs() || R_BUSY[1]) { renderReader(); return; }
+    el("readerList").innerHTML = '<p class="hintline">يُحمَّل نص الطبقة الأولى…</p>';
+    fetchTab(1, function () { fetchTab(2, renderReader); });
   }
 
   function renderReader() {
-    if (!READER) return;
+    var selEl = el("fReaderTabaqa");
+    if (selEl && selEl.options.length < 2) {
+      var o = '<option value="">كل الطبقات</option>';
+      for (var t = 1; t <= 21; t++) { o += '<option value="' + t + '">الطبقة ' + ar(t) + "</option>"; }
+      selEl.innerHTML = o;
+    }
+    var sel = selEl ? selEl.value : "";
+    if (sel && !RDB[Number(sel)] && !R_BUSY[Number(sel)]) {
+      el("readerCount").textContent = "يُحمَّل الطبقة " + ar(sel) + "…";
+      fetchTab(Number(sel), renderReader);
+      return;
+    }
     var q = (el("qReader") && el("qReader").value.trim()) || "";
-    var tab = el("fReaderTabaqa") ? el("fReaderTabaqa").value : "";
-    var list = READER.filter(function (e) {
-      if (tab && String(e.tab) !== tab) return false;
+    var pool = [], k;
+    for (k in RDB) Array.prototype.push.apply(pool, RDB[k]);
+    var list = pool.filter(function (e) {
+      if (sel && String(e.tab) !== sel) return false;
       if (!q) return true;
       return (e.name + " " + e.text).indexOf(q) !== -1;
     });
-    el("readerCount").textContent = "التراجم في هذا العرض: " + ar(list.length) + " من " + ar(READER.length) +
-      " — في إحدى وعشرين طبقة.";
+    var note = "المحمَّل: " + ar(loadedTabs()) + " من ٢١ طبقة (" + ar(loadedEntries()) + " ترجمة)";
+    if (RFAIL.length) note += " · تعذّر تحميل الطبقات: " + ar(RFAIL.join("، "));
+    if (!sel) note += " · اختر طبقة من القائمة لتحميلها";
+    el("readerCount").textContent = "التراجم في هذا العرض: " + ar(list.length) + " — " + note + ".";
     var h = "";
     list.forEach(function (e) {
       h += '<div class="krow"><h3>' + esc(e.name) + ' <span class="badge">الطبقة ' + ar(e.tab) + "</span></h3>" +
         '<p class="note" style="margin:6px 0 0">' + esc(e.text || "—") + "</p></div>";
     });
-    el("readerList").innerHTML = h || '<p class="hintline">لا نتائج.</p>';
+    el("readerList").innerHTML = h || '<p class="hintline">لا نتائج في المحمَّل بعد؛ اختر طبقة أخرى.</p>';
   }
 
   (function wireReader() {
