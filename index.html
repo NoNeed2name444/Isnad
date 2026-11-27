@@ -38,7 +38,7 @@
     background:#fbf7ec; border-bottom:1px solid var(--line); overflow-x:auto;
   }
   nav.tabs button{
-    flex:0 0 auto; font:inherit; font-size:12.5px; padding:7px 13px; border-radius:999px;
+    flex:0 0 auto; font:inherit; font-size:12px; padding:6px 10px; border-radius:999px;
     border:1px solid var(--line); background:#fff; color:var(--ink); cursor:pointer;
   }
   nav.tabs button.on{background:var(--green); border-color:var(--green); color:#fff}
@@ -321,6 +321,7 @@
 <script src="batches/batch-09-qarn-7-8.js"></script>
 <script src="batches/batch-10-qarn-9-10.js"></script>
 <script src="batches/batch-11-tadhkira-tabaqa-2.js"></script>
+<script src="batches/patch-01.js"></script>
 <script>
 (function () {
   "use strict";
@@ -373,6 +374,29 @@
     });
   }
   reindex();
+  applyPatches();
+  reindex();
+
+  function applyPatches() {
+    var PAT = window.PATCH || [];
+    PAT.forEach(function (p) {
+      var x = null;
+      if (p.id && byId[p.id]) x = byId[p.id];
+      if (!x && p.n) {
+        NAR.forEach(function (y) { if (!x && y.n === p.n) x = y; });
+      }
+      if (!x) return;
+      if (p.add) {
+        Object.keys(p.add).forEach(function (k) {
+          if (k === "src" || k === "note") {
+            var cur = String(x[k] || "");
+            if (cur.indexOf(p.add[k]) === -1) x[k] = cur ? (cur + "؛ " + p.add[k]) : p.add[k];
+          } else { x[k] = p.add[k]; }
+        });
+      }
+      if (p.set) { Object.keys(p.set).forEach(function (k) { x[k] = p.set[k]; }); }
+    });
+  }
 
   var GRADE = {
     S:  { label: "صحابي", cls: "S",  color: "#b8862b", hint: "صحابي جليل، والصحابة عدول" },
@@ -846,6 +870,7 @@
     var h = "<h2>" + esc(b.t) + "</h2>" +
       '<span class="kunya">' + esc(b.a) + (b.d ? " — ت " + ar(b.d) + "هـ" : "") + "</span>";
     if (b.n) h += '<p class="dfull">' + esc(b.n) + "</p>";
+    if (b.f) h += '<p class="dfull"><a class="klink" href="' + esc(b.f) + '" target="_blank" rel="noopener">نسخة النص في المشروع</a></p>';
     h += '<span class="lab">الرواة المجموعون من هذا الكتاب (' + ar(list.length) + ")</span>";
     h += '<div class="chips">' + list.map(function (x) {
       return '<button class="chip" data-go="' + esc(x.id) + '">' + esc(x.n) + " · " + ar(x.dn) + "هـ</button>";
