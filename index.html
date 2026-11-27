@@ -194,6 +194,7 @@
   <button data-view="graph">شجرة السند</button>
   <button data-view="chains">الأسانيد المشهورة</button>
   <button data-view="kutub">كتب الرجال</button>
+  <button data-view="reader">نص الكتاب</button>
   <button data-view="method">المنهج والمصادر</button>
 </nav>
 
@@ -244,6 +245,16 @@
     <div id="bookStats" class="wlinks"></div>
     <h3 class="wgroup">فهرس كتب علم الرجال</h3>
     <div id="kutubList"></div>
+  </section>
+
+  <section id="view-reader">
+    <p class="hintline">نصّ «تذكرة الحفاظ» للذهبي كاملًا: إحدى وعشرون طبقة محمَّلة من نسخ ويكي مصدر المحفوظة في <code>books/tadhkira</code>، تُقرأ وتُبحث. ومن أراد راويًا في القاعدة فليفتح بطاقته من «الخط الزمني» أو «كتب الرجال».</p>
+    <div class="filters">
+      <input id="qReader" type="search" placeholder="ابحث في نص الكتاب…">
+      <select id="fReaderTabaqa"><option value="">كل الطبقات</option></select>
+    </div>
+    <p class="hintline" id="readerCount"></p>
+    <div id="readerList"></div>
   </section>
 
   <section id="view-method">
@@ -952,16 +963,100 @@
     if (kfg) kfg.addEventListener("change", renderKutub);
   })();
 
+  /* ---------------- نص الكتاب كاملًا ---------------- */
+  var READER = null, readerLoading = false, readerFiles = [];
+  for (var ri = 1; ri <= 21; ri++) {
+    readerFiles.push("books/tadhkira/tabaqa-" + (ri < 10 ? "0" + ri : ri) + ".wiki");
+  }
+
+  function stripWiki(s) {
+    return String(s)
+      .replace(/<ref[^>]*>[\s\S]*?<\/ref>/g, " ")
+      .replace(/<[^>]+>/g, " ")
+      .replace(/\{\{[^{}]*\}\}/g, " ")
+      .replace(/\[\[([^\]|]*\|)?([^\]]*)\]\]/g, "$2")
+      .replace(/'''?/g, "")
+      .replace(/&nbsp;/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function parseTabaqa(txt, tab) {
+    var out = [], re = /^===\s*(.+?)\s*===\s*$/gm, m, last = null, lastIndex = 0;
+    while ((m = re.exec(txt)) !== null) {
+      if (last) out.push({ tab: tab, name: stripWiki(last), text: stripWiki(txt.slice(lastIndex, m.index)) });
+      last = m[1];
+      lastIndex = m.index + m[0].length;
+    }
+    if (last) out.push({ tab: tab, name: stripWiki(last), text: stripWiki(txt.slice(lastIndex)) });
+    return out;
+  }
+
+  function loadReader() {
+    if (READER || readerLoading) return;
+    readerLoading = true;
+    el("readerList").innerHTML = '<p class="hintline">يُحمَّل نص الكتاب (إحدى وعشرون طبقة)…</p>';
+    var all = [], idx = 0;
+    function next() {
+      if (idx >= readerFiles.length) {
+        READER = all;
+        readerLoading = false;
+        var sel = el("fReaderTabaqa");
+        if (sel) {
+          var o = '<option value="">كل الطبقات</option>';
+          for (var t = 1; t <= 21; t++) { o += '<option value="' + t + '">الطبقة ' + ar(t) + "</option>"; }
+          sel.innerHTML = o;
+        }
+        renderReader();
+        return;
+      }
+      var f = readerFiles[idx];
+      idx++;
+      fetch(f).then(function (r) { return r.text(); }).then(function (t) {
+        var tab = Number(f.slice(-7, -5)) || 0;
+        Array.prototype.push.apply(all, parseTabaqa(t, tab));
+        next();
+      }).catch(function () { next(); });
+    }
+    next();
+  }
+
+  function renderReader() {
+    if (!READER) return;
+    var q = (el("qReader") && el("qReader").value.trim()) || "";
+    var tab = el("fReaderTabaqa") ? el("fReaderTabaqa").value : "";
+    var list = READER.filter(function (e) {
+      if (tab && String(e.tab) !== tab) return false;
+      if (!q) return true;
+      return (e.name + " " + e.text).indexOf(q) !== -1;
+    });
+    el("readerCount").textContent = "التراجم في هذا العرض: " + ar(list.length) + " من " + ar(READER.length) +
+      " — في إحدى وعشرين طبقة.";
+    var h = "";
+    list.forEach(function (e) {
+      h += '<div class="krow"><h3>' + esc(e.name) + ' <span class="badge">الطبقة ' + ar(e.tab) + "</span></h3>" +
+        '<p class="note" style="margin:6px 0 0">' + esc(e.text || "—") + "</p></div>";
+    });
+    el("readerList").innerHTML = h || '<p class="hintline">لا نتائج.</p>';
+  }
+
+  (function wireReader() {
+    var q = el("qReader"), s = el("fReaderTabaqa");
+    if (q) q.addEventListener("input", renderReader);
+    if (s) s.addEventListener("change", renderReader);
+  })();
+
   /* ---------------- التبويبات ---------------- */
   var tabs = document.querySelectorAll("nav.tabs button");
   Array.prototype.forEach.call(tabs, function (b) {
     b.addEventListener("click", function () {
       var v = b.getAttribute("data-view");
       Array.prototype.forEach.call(tabs, function (o) { o.classList.toggle("on", o === b); });
-      ["timeline", "graph", "chains", "kutub", "method"].forEach(function (id) {
+      ["timeline", "graph", "chains", "kutub", "reader", "method"].forEach(function (id) {
         el("view-" + id).classList.toggle("on", id === v);
       });
       if (v === "graph" && !graphBuilt) buildGraph();
+      if (v === "reader") loadReader();
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
   });
