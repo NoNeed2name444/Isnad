@@ -53,6 +53,7 @@
   }
   .filters input{flex:1 1 150px; min-width:120px}
   .filters select{flex:0 1 auto}
+  #loadAllReader{font:inherit; font-size:12px; padding:8px 11px; border:1px solid var(--green); border-radius:10px; background:var(--green); color:#fff; cursor:pointer}
   .hintline{font-size:11.5px; color:var(--muted); margin:0 0 12px; line-height:1.7}
 
   .importbar{display:flex; flex-wrap:wrap; gap:7px; align-items:center; margin:0 0 10px}
@@ -252,6 +253,7 @@
     <div class="filters">
       <input id="qReader" type="search" placeholder="ابحث في نص الكتاب…">
       <select id="fReaderTabaqa"><option value="">كل الطبقات</option></select>
+      <button id="loadAllReader">تحميل الكتاب كله</button>
     </div>
     <p class="hintline" id="readerCount"></p>
     <div id="readerList"></div>
@@ -1062,10 +1064,26 @@
   }
 
   (function wireReader() {
-    var q = el("qReader"), s = el("fReaderTabaqa");
+    var q = el("qReader"), s = el("fReaderTabaqa"), all = el("loadAllReader");
     if (q) q.addEventListener("input", renderReader);
     if (s) s.addEventListener("change", renderReader);
+    if (all) all.addEventListener("click", loadAllTabs);
   })();
+
+  var loadingAll = false;
+  function loadAllTabs() {
+    if (loadingAll) return;
+    loadingAll = true;
+    var n = 1;
+    (function step() {
+      if (n > 21) { loadingAll = false; renderReader(); return; }
+      var cur = n++;
+      fetchTab(cur, function () {
+        el("readerCount").textContent = "يُحمَّل الكتاب كله… " + ar(cur) + " من ٢١ طبقة";
+        setTimeout(step, 60);
+      });
+    })();
+  }
 
   /* ---------------- التبويبات ---------------- */
   var tabs = document.querySelectorAll("nav.tabs button");
