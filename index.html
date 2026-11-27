@@ -160,6 +160,10 @@
   .prose ul{margin:6px 0 6px; padding-inline-start:18px}
   .prose li{margin:4px 0}
   .prose code{background:#f1ece0; border:1px solid var(--line); border-radius:5px; padding:1px 5px; font-size:11.5px}
+  .wgroup{font-size:12px; color:#8a6d2f; font-weight:600; margin:14px 0 6px}
+  .wlinks{display:flex; flex-wrap:wrap; gap:6px}
+  .wlink{font-size:11.5px; padding:5px 10px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--green-d); text-decoration:none}
+  .wlink:active{background:#f3f7f1}
   .warn{background:#fdf5e6; border:1px solid #e8d3a6; border-radius:10px; padding:10px 12px; font-size:12px; line-height:1.85; color:#6d5320}
   .err{background:#fdecec; border:1px solid #e6b3b3; color:#7b2222; border-radius:10px; padding:12px; font-size:12.5px; line-height:1.8}
   .btnrow{display:flex; gap:8px; flex-wrap:wrap; margin-top:12px}
@@ -267,6 +271,10 @@
       <h2>المصادر</h2>
       <ul id="srcList"></ul>
 
+      <h2>المصادر على الإنترنت</h2>
+      <p>روابط تحقّقتُ من عملها عند إضافتها: نصوص كتب الرجال والتراجم في ويكي مصدر وويكيبيديا العربية، ومتون الكتب الستة في Sunnah.com، وأقسام السنة والتراجم في المكتبة الشاملة، وأرشيف الإنترنت، والمكتبة الوقفية. تُفتح في المتصفح.</p>
+      <div id="webList"></div>
+
       <div class="btnrow">
         <button id="exportBtn">تنزيل البيانات (JSON)</button>
         <button class="ghost" id="topBtn">إلى أعلى الصفحة</button>
@@ -290,6 +298,7 @@
 <script src="batches/batch-07-qarn-5.js"></script>
 <script src="batches/batch-08-rawat-al-sahih.js"></script>
 <script src="batches/batch-09-qarn-7-8.js"></script>
+<script src="batches/batch-10-qarn-9-10.js"></script>
 <script>
 (function () {
   "use strict";
@@ -785,6 +794,28 @@
 
   /* ---------------- المنهج ---------------- */
   el("srcList").innerHTML = SRC.map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("");
+
+  (function renderWeb() {
+    var WEB = window.WEB || [];
+    var box = el("webList");
+    if (!box) return;
+    if (!WEB.length) { box.innerHTML = '<p class="hintline">لا روابط محفوظة.</p>'; return; }
+    var order = [], byGroup = {};
+    WEB.forEach(function (w) {
+      if (!w || !w.u) return;
+      if (!byGroup[w.g]) { byGroup[w.g] = []; order.push(w.g); }
+      byGroup[w.g].push(w);
+    });
+    var h = "";
+    order.forEach(function (g) {
+      h += '<div class="wgroup">' + esc(g) + '</div><div class="wlinks">';
+      byGroup[g].forEach(function (w) {
+        h += '<a class="wlink" href="' + esc(w.u) + '" target="_blank" rel="noopener">' + esc(w.t) + "</a>";
+      });
+      h += "</div>";
+    });
+    box.innerHTML = h;
+  })();
   el("topBtn").addEventListener("click", function () { window.scrollTo({ top: 0, behavior: "smooth" }); });
   el("exportBtn").addEventListener("click", function () {
     try {
