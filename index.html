@@ -249,7 +249,7 @@
   </section>
 
   <section id="view-reader">
-    <p class="hintline">نصّ «تذكرة الحفاظ» للذهبي كاملًا: إحدى وعشرون طبقة محمَّلة من نسخ ويكي مصدر المحفوظة في <code>books/tadhkira</code>، تُقرأ وتُبحث. ومن أراد راويًا في القاعدة فليفتح بطاقته من «الخط الزمني» أو «كتب الرجال».</p>
+    <p class="hintline">نصوص الكتب كاملة من نسخ ويكي مصدر المحفوظة في <code>books/</code>: «تذكرة الحفاظ» للذهبي (٢١ طبقة) و«طبقات الحفاظ» للسيوطي وذيله «لحظ الألحاظ» — تُقرأ وتُبحث. ومن أراد راويًا في القاعدة فليفتح بطاقته من «الخط الزمني» أو «كتب الرجال».</p>
     <div class="filters">
       <input id="qReader" type="search" placeholder="ابحث في نص الكتاب…">
       <select id="fReaderTabaqa"><option value="">كل الطبقات</option></select>
@@ -971,6 +971,15 @@
   for (var ri = 1; ri <= 21; ri++) {
     readerFiles.push("books/tadhkira/tabaqa-" + (ri < 10 ? "0" + ri : ri) + ".wiki");
   }
+  readerFiles.push("books/tabaqat/abaqat.wiki");
+  readerFiles.push("books/tabaqat/lahz-al-alhaz.wiki");
+
+  function tabLabel(t) {
+    var n = Number(t);
+    if (n === 22) return "طبقات الحفاظ";
+    if (n === 23) return "لحظ الألحاظ";
+    return "الطبقة " + ar(n);
+  }
 
   function stripWiki(s) {
     return String(s)
@@ -985,13 +994,32 @@
   }
 
   function parseTabaqa(txt, tab) {
-    var out = [], re = /^===\s*(.+?)\s*===\s*$/gm, m, last = null, lastIndex = 0;
+    var out = [], re = /^===\s*(.+?)\s*===\s*$/gm, m, last = null, lastIndex = 0, found = false;
     while ((m = re.exec(txt)) !== null) {
+      found = true;
       if (last) out.push({ tab: tab, name: stripWiki(last), text: stripWiki(txt.slice(lastIndex, m.index)) });
       last = m[1];
       lastIndex = m.index + m[0].length;
     }
     if (last) out.push({ tab: tab, name: stripWiki(last), text: stripWiki(txt.slice(lastIndex)) });
+    if (found) return out;
+
+    /* كتاب بلا عناوين ===: أقسام ==…== وتراجم سطرًا سطرًا */
+    var lines = String(txt).split("\n");
+    var sec = 0, secName = "", i, line, name;
+    for (i = 0; i < lines.length; i++) {
+      line = lines[i].trim();
+      if (!line) continue;
+      if (/^==[^=]/.test(line) && !/^===/.test(line)) {
+        sec++;
+        secName = stripWiki(line.replace(/^=+|=+$/g, ""));
+        continue;
+      }
+      if (/^[={|]/.test(line) || line.indexOf("[[تصنيف") === 0 || line.indexOf("[[ملف") === 0) continue;
+      if (line.length < 4) continue;
+      name = line.split(/[.:،]/)[0].split(" ").slice(0, 6).join(" ");
+      out.push({ tab: tab, sec: sec || 1, secName: secName, name: stripWiki(name), text: stripWiki(line) });
+    }
     return out;
   }
 
@@ -1034,7 +1062,9 @@
     var selEl = el("fReaderTabaqa");
     if (selEl && selEl.options.length < 2) {
       var o = '<option value="">كل الطبقات</option>';
-      for (var t = 1; t <= 21; t++) { o += '<option value="' + t + '">الطبقة ' + ar(t) + "</option>"; }
+      for (var t = 1; t <= readerFiles.length; t++) {
+        o += '<option value="' + t + '">' + tabLabel(t) + "</option>";
+      }
       selEl.innerHTML = o;
     }
     var sel = selEl ? selEl.value : "";
@@ -1051,13 +1081,14 @@
       if (!q) return true;
       return (e.name + " " + e.text).indexOf(q) !== -1;
     });
-    var note = "المحمَّل: " + ar(loadedTabs()) + " من ٢١ طبقة (" + ar(loadedEntries()) + " ترجمة)";
-    if (RFAIL.length) note += " · تعذّر تحميل الطبقات: " + ar(RFAIL.join("، "));
-    if (!sel) note += " · اختر طبقة من القائمة لتحميلها";
+    var note = "المحمَّل: " + ar(loadedTabs()) + " من " + ar(readerFiles.length) + " قسمًا (" + ar(loadedEntries()) + " ترجمة)";
+    if (RFAIL.length) note += " · تعذّر تحميل: " + ar(RFAIL.join("، "));
+    if (!sel) note += " · اختر قسمًا من القائمة لتحميله";
     el("readerCount").textContent = "التراجم في هذا العرض: " + ar(list.length) + " — " + note + ".";
     var h = "";
     list.forEach(function (e) {
-      h += '<div class="krow"><h3>' + esc(e.name) + ' <span class="badge">الطبقة ' + ar(e.tab) + "</span></h3>" +
+      h += '<div class="krow"><h3>' + esc(e.name) + ' <span class="badge">' + esc(tabLabel(e.tab)) +
+        (e.secName ? " · " + esc(e.secName) : "") + "</span></h3>" +
         '<p class="note" style="margin:6px 0 0">' + esc(e.text || "—") + "</p></div>";
     });
     el("readerList").innerHTML = h || '<p class="hintline">لا نتائج في المحمَّل بعد؛ اختر طبقة أخرى.</p>';
@@ -1076,10 +1107,10 @@
     loadingAll = true;
     var n = 1;
     (function step() {
-      if (n > 21) { loadingAll = false; renderReader(); return; }
+      if (n > readerFiles.length) { loadingAll = false; renderReader(); return; }
       var cur = n++;
       fetchTab(cur, function () {
-        el("readerCount").textContent = "يُحمَّل الكتاب كله… " + ar(cur) + " من ٢١ طبقة";
+        el("readerCount").textContent = "يُحمَّل… " + ar(cur) + " من " + ar(readerFiles.length);
         setTimeout(step, 60);
       });
     })();
