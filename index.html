@@ -241,8 +241,8 @@
         <input id="spread" type="range" min="100" max="260" step="10" value="140">
       </label>
     </div>
-    <p class="hintline">شجرة السند ثلاثية الأبعاد: كل طبقة حلقة في مستوى، والزمن يصعد من الأسفل إلى الأعلى. اسحب بإصبع واحد لتدوير المجسم، وبإصبعين للتقريب والتحريك، واضغط أي راوٍ لتُبرز **روابطه وحدها** وتظهر ترجمته. وزد «تباعد الحلقات» إن تداخلت النقاط، أو اعرض كل الروابط إن أردت رؤية الشبكة كاملة.</p>
-    <div id="graphWrap"><svg id="graph" xmlns="http://www.w3.org/2000/svg"></svg></div>
+    <p class="hintline">شجرة السند ثلاثية الأبعاد: كل طبقة حلقة في مستوى، والزمن يصعد من الأسفل إلى الأعلى. اسحب بإصبع واحد لتدوير المجسم، وبإصبعين للتقريب والتحريك. اضغط راويًا لتُبرز روابطه وحدها وتظهر ترجمته، وزد «تباعد الحلقات» إن تداخلت النقاط، أو اعرض كل الروابط لرؤية الشبكة كاملة.</p>
+    <div id="graphWrap"><svg id="graph" xmlns="http://www.w3.org/2000/svg" style="display:none"></svg></div>
     <div class="legend" id="legend"></div>
   </section>
 
@@ -1484,7 +1484,7 @@
     CTX.textAlign = "right";
     var fsz = Math.max(8, Math.min(13, 9 * (0.7 + CAM.zoom * 0.6)));
     CTX.font = fsz.toFixed(1) + "px 'SF Arabic', system-ui, sans-serif";
-    var labelsDrawn = 0;
+    var labelsDrawn = 0, boxes = [];
     pts.forEach(function (o) {
       var qq = o.q;
       var dim = SEL3 && !neigh[o.p.id];
@@ -1502,14 +1502,29 @@
         var tx = String(o.p.n).slice(0, 22);
         var tw = CTX.measureText(tx).width;
         var lx = qq.X - qq.r - 3;
-        CTX.fillStyle = "rgba(255,253,247,0.9)";
-        CTX.fillRect(lx - tw - 2, qq.Y - fsz * 0.75, tw + 4, fsz * 1.5);
-        CTX.fillStyle = "#2f3d36";
-        CTX.fillText(tx, lx, qq.Y + fsz * 0.34);
-        labelsDrawn++;
+        var bx = lx - tw - 2, by = qq.Y - fsz * 0.75, bw2 = tw + 4, bh2 = fsz * 1.5;
+        var clash = false, bi;
+        for (bi = 0; bi < boxes.length; bi++) {
+          var bb = boxes[bi];
+          if (bx < bb.x + bb.w && bx + bw2 > bb.x && by < bb.y + bb.h && by + bh2 > bb.y) { clash = true; break; }
+        }
+        if (!clash) {
+          boxes.push({ x: bx, y: by, w: bw2, h: bh2 });
+          CTX.fillStyle = "rgba(255,253,247,0.9)";
+          CTX.fillRect(bx, by, bw2, bh2);
+          CTX.fillStyle = "#2f3d36";
+          CTX.fillText(tx, lx, qq.Y + fsz * 0.34);
+          labelsDrawn++;
+        }
       }
       CTX.globalAlpha = 1;
     });
+    if (!SEL3 && EDMODE === "sel") {
+      CTX.fillStyle = "#8a7f63";
+      CTX.font = "11px 'SF Arabic', system-ui, sans-serif";
+      CTX.textAlign = "center";
+      CTX.fillText("اضغط راويًا لعرض روابطه", w / 2, h - 12);
+    }
   }
 
   function pick3(cx, cy) {
@@ -1565,6 +1580,10 @@
     if (!DRAGGED) pick3(e.clientX, e.clientY);
   }
   C3.addEventListener("pointerup", endPtr);
+  C3.addEventListener("click", function (e) {
+    if (DRAGGED) { DRAGGED = false; return; }
+    pick3(e.clientX, e.clientY);
+  });
   C3.addEventListener("pointercancel", function (e) { delete PTRS[e.pointerId]; PINCH = 0; });
   C3.addEventListener("wheel", function (e) {
     e.preventDefault();
