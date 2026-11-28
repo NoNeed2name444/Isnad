@@ -105,6 +105,8 @@
   .gcontrols{display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:9px}
   .gcontrols button{font:inherit; font-size:12px; padding:6px 11px; border-radius:9px; border:1px solid var(--line); background:#fff; cursor:pointer}
   .gcontrols button.on{background:var(--green); color:#fff; border-color:var(--green)}
+  .rng{display:flex; align-items:center; gap:6px; font-size:11.5px; color:var(--muted); flex:1 1 100%}
+  .rng input{flex:1; min-width:0; accent-color:#0d5a41}
   #graphWrap{overflow:auto; border:1px solid var(--line); border-radius:12px; background:#fffdf7; max-height:72vh}
   svg{display:block}
   svg .band{fill:#f7f4ea}
@@ -231,7 +233,15 @@
       <button id="spin3">دوران تلقائي</button>
       <button id="tReset">إلغاء التحديد</button>
     </div>
-    <p class="hintline">شجرة السند ثلاثية الأبعاد: كل طبقة حلقة في مستوى، والزمن يصعد من الأسفل إلى الأعلى. اسحب بإصبع واحد لتدوير المجسم، وبإصبعين للتقريب والتحريك، واضغط أي راوٍ لتُبرز روابطه وتظهر ترجمته.</p>
+    <div class="gcontrols">
+      <button id="edSel" class="on">الروابط عند التحديد</button>
+      <button id="edAll">كل الروابط</button>
+      <button id="edNone">بلا روابط</button>
+      <label class="rng">تباعد الحلقات
+        <input id="spread" type="range" min="100" max="260" step="10" value="140">
+      </label>
+    </div>
+    <p class="hintline">شجرة السند ثلاثية الأبعاد: كل طبقة حلقة في مستوى، والزمن يصعد من الأسفل إلى الأعلى. اسحب بإصبع واحد لتدوير المجسم، وبإصبعين للتقريب والتحريك، واضغط أي راوٍ لتُبرز **روابطه وحدها** وتظهر ترجمته. وزد «تباعد الحلقات» إن تداخلت النقاط، أو اعرض كل الروابط إن أردت رؤية الشبكة كاملة.</p>
     <div id="graphWrap"><svg id="graph" xmlns="http://www.w3.org/2000/svg"></svg></div>
     <div class="legend" id="legend"></div>
   </section>
@@ -1336,6 +1346,7 @@
   var DPR = window.devicePixelRatio || 1;
   var CAM = { rx: -0.28, ry: 0.45, zoom: 1, panX: 0, panY: 0 };
   var PT3 = [], ED3 = [], SEL3 = null, LAB3 = true, SPIN3 = false, BUILT3 = false, CENTER_Y = 0;
+  var EDMODE = "sel", SPREAD = 140;
 
   function resize3() {
     var w = (WRAP && WRAP.clientWidth) || 360;
@@ -1355,7 +1366,7 @@
       var arr = (byLayer[L.id] || []).slice().sort(function (a, b) { return a.dn - b.dn; });
       var n = arr.length;
       if (!n) return;
-      var R = Math.max(60, Math.min(210, n * 7));
+      var R = Math.max(60, Math.min(210, n * 7)) * (SPREAD / 100);
       arr.forEach(function (x, i) {
         var ang = (i / n) * Math.PI * 2;
         PT3.push({
@@ -1440,16 +1451,23 @@
       });
     }
     var i2;
-    for (i2 = 0; i2 < ED3.length; i2++) {
-      var e = ED3[i2], A = byId[e.s], B = byId[e.t];
-      if (!A || !B) continue;
-      var on = SEL3 && (e.s === SEL3 || e.t === SEL3);
-      CTX.strokeStyle = on ? "#0d5a41" : "rgba(150,132,88,0.30)";
-      CTX.lineWidth = on ? 1.7 : 0.7;
-      CTX.beginPath();
-      CTX.moveTo(A.X, A.Y);
-      CTX.lineTo(B.X, B.Y);
-      CTX.stroke();
+    var showAll = EDMODE === "all";
+    var showSel = EDMODE === "sel" && SEL3;
+    if (showAll || showSel) {
+      for (i2 = 0; i2 < ED3.length; i2++) {
+        var e = ED3[i2];
+        var isSel = SEL3 && (e.s === SEL3 || e.t === SEL3);
+        if (showSel && !isSel) continue;
+        var A = byId[e.s], B = byId[e.t];
+        if (!A || !B) continue;
+        var fade = showAll && !isSel ? "rgba(150,132,88,0.16)" : "rgba(150,132,88,0.45)";
+        CTX.strokeStyle = isSel ? "#0d5a41" : fade;
+        CTX.lineWidth = isSel ? 2 : (showSel ? 0.8 : 0.6);
+        CTX.beginPath();
+        CTX.moveTo(A.X, A.Y);
+        CTX.lineTo(B.X, B.Y);
+        CTX.stroke();
+      }
     }
     pts.sort(function (a, b) { return b.q.z - a.q.z; });
     var labelSet = {}, perLayer = {};
@@ -1575,6 +1593,20 @@
       SPIN3 = !SPIN3;
       this.classList.toggle("on", SPIN3);
       if (SPIN3) tick3();
+    });
+    var eSel = el("edSel"), eAll = el("edAll"), eNone = el("edNone"), spr = el("spread");
+    function setEd(mode, btn) {
+      EDMODE = mode;
+      [eSel, eAll, eNone].forEach(function (b) { if (b) b.classList.toggle("on", b === btn); });
+      draw3();
+    }
+    if (eSel) eSel.addEventListener("click", function () { setEd("sel", eSel); });
+    if (eAll) eAll.addEventListener("click", function () { setEd("all", eAll); });
+    if (eNone) eNone.addEventListener("click", function () { setEd("none", eNone); });
+    if (spr) spr.addEventListener("input", function () {
+      SPREAD = Number(this.value) || 140;
+      build3();
+      draw3();
     });
     window.addEventListener("resize", function () { if (BUILT3) resize3(); });
   })();
