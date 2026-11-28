@@ -1385,16 +1385,17 @@
       var mnX = 1e9, mxX = -1e9, mnY = 1e9, mxY = -1e9;
       PT3.forEach(function (p) {
         var q = project3(p);
-        if (q.X < mnX) mnX = q.X;
-        if (q.X > mxX) mxX = q.X;
-        if (q.Y < mnY) mnY = q.Y;
-        if (q.Y > mxY) mxY = q.Y;
+        var r = q.r + 20;
+        if (q.X - r < mnX) mnX = q.X - r;
+        if (q.X + r > mxX) mxX = q.X + r;
+        if (q.Y - r < mnY) mnY = q.Y - r;
+        if (q.Y + r > mxY) mxY = q.Y + r;
       });
       return { mnX: mnX, mxX: mxX, mnY: mnY, mxY: mxY };
     }
     var b = box();
     var bw = Math.max(1, b.mxX - b.mnX), bh = Math.max(1, b.mxY - b.mnY);
-    CAM.zoom = Math.max(0.18, Math.min(3.2, Math.min((w - 46) / bw, (h - 46) / bh)));
+    CAM.zoom = Math.max(0.18, Math.min(3.2, Math.min((w - 24) / bw, (h - 24) / bh)));
     b = box();
     CAM.panX = w / 2 - (b.mnX + b.mxX) / 2;
     CAM.panY = h / 2 - (b.mnY + b.mxY) / 2;
@@ -1451,13 +1452,20 @@
       CTX.stroke();
     }
     pts.sort(function (a, b) { return b.q.z - a.q.z; });
-    var labelSet = {};
-    var cap = CAM.zoom < 0.6 ? 26 : 90;
-    pts.slice().sort(function (a, b) { return b.q.r - a.q.r; }).slice(0, cap).forEach(function (o) {
-      labelSet[o.p.id] = 1;
+    var labelSet = {}, perLayer = {};
+    var cap = CAM.zoom < 0.6 ? 24 : 90;
+    pts.slice().sort(function (a, b) { return b.q.r - a.q.r; }).forEach(function (o) {
+      var lay = byId[o.p.id] ? byId[o.p.id].lay : 0;
+      perLayer[lay] = perLayer[lay] || 0;
+      var lim = CAM.zoom < 0.6 ? 2 : 6;
+      if (perLayer[lay] < lim) {
+        labelSet[o.p.id] = 1;
+        perLayer[lay]++;
+      }
     });
-    CTX.font = "9px 'SF Arabic', system-ui, sans-serif";
     CTX.textAlign = "right";
+    var fsz = Math.max(8, Math.min(13, 9 * (0.7 + CAM.zoom * 0.6)));
+    CTX.font = fsz.toFixed(1) + "px 'SF Arabic', system-ui, sans-serif";
     var labelsDrawn = 0;
     pts.forEach(function (o) {
       var qq = o.q;
@@ -1473,13 +1481,13 @@
         CTX.stroke();
       }
       if (LAB3 && labelSet[o.p.id] && labelsDrawn < cap) {
-        var tx = String(o.p.n).slice(0, 24);
+        var tx = String(o.p.n).slice(0, 22);
         var tw = CTX.measureText(tx).width;
         var lx = qq.X - qq.r - 3;
-        CTX.fillStyle = "rgba(255,253,247,0.85)";
-        CTX.fillRect(lx - tw - 2, qq.Y - 6, tw + 4, 12);
+        CTX.fillStyle = "rgba(255,253,247,0.9)";
+        CTX.fillRect(lx - tw - 2, qq.Y - fsz * 0.75, tw + 4, fsz * 1.5);
         CTX.fillStyle = "#2f3d36";
-        CTX.fillText(tx, lx, qq.Y + 3);
+        CTX.fillText(tx, lx, qq.Y + fsz * 0.34);
         labelsDrawn++;
       }
       CTX.globalAlpha = 1;
