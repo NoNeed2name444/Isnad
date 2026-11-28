@@ -1334,8 +1334,8 @@
   }
   var CTX = C3.getContext("2d");
   var DPR = window.devicePixelRatio || 1;
-  var CAM = { rx: -0.35, ry: 0.55, zoom: 1, panX: 0, panY: 0 };
-  var PT3 = [], ED3 = [], SEL3 = null, LAB3 = true, SPIN3 = false, BUILT3 = false;
+  var CAM = { rx: -0.28, ry: 0.45, zoom: 1, panX: 0, panY: 0 };
+  var PT3 = [], ED3 = [], SEL3 = null, LAB3 = true, SPIN3 = false, BUILT3 = false, CENTER_Y = 0;
 
   function resize3() {
     var w = (WRAP && WRAP.clientWidth) || 360;
@@ -1369,8 +1369,36 @@
     edges.forEach(function (e) {
       if (idx[e.s] && idx[e.t]) ED3.push({ s: e.s, t: e.t });
     });
+    var minY = 1e9, maxY = -1e9;
+    PT3.forEach(function (p) { if (p.y < minY) minY = p.y; if (p.y > maxY) maxY = p.y; });
+    CENTER_Y = (minY + maxY) / 2;
     BUILT3 = true;
     resize3();
+    fit3();
+  }
+
+  function fit3() {
+    if (!PT3.length || !C3.clientWidth) return;
+    var w = C3.clientWidth, h = C3.clientHeight;
+    CAM.zoom = 1; CAM.panX = 0; CAM.panY = 0;
+    function box() {
+      var mnX = 1e9, mxX = -1e9, mnY = 1e9, mxY = -1e9;
+      PT3.forEach(function (p) {
+        var q = project3(p);
+        if (q.X < mnX) mnX = q.X;
+        if (q.X > mxX) mxX = q.X;
+        if (q.Y < mnY) mnY = q.Y;
+        if (q.Y > mxY) mxY = q.Y;
+      });
+      return { mnX: mnX, mxX: mxX, mnY: mnY, mxY: mxY };
+    }
+    var b = box();
+    var bw = Math.max(1, b.mxX - b.mnX), bh = Math.max(1, b.mxY - b.mnY);
+    CAM.zoom = Math.max(0.18, Math.min(3.2, Math.min((w - 46) / bw, (h - 46) / bh)));
+    b = box();
+    CAM.panX = w / 2 - (b.mnX + b.mxX) / 2;
+    CAM.panY = h / 2 - (b.mnY + b.mxY) / 2;
+    draw3();
   }
 
   function project3(p) {
@@ -1378,8 +1406,9 @@
     var x1 = p.x * cy - p.z * sy;
     var z1 = p.x * sy + p.z * cy;
     var cxr = Math.cos(CAM.rx), sxr = Math.sin(CAM.rx);
-    var y1 = p.y * cxr - z1 * sxr;
-    var z2 = p.y * sxr + z1 * cxr;
+    var yy = p.y - CENTER_Y;
+    var y1 = yy * cxr - z1 * sxr;
+    var z2 = yy * sxr + z1 * cxr;
     var f = 950;
     var s = (f / Math.max(60, f + z2)) * CAM.zoom;
     return {
@@ -1436,7 +1465,7 @@
         CTX.lineWidth = 2.5;
         CTX.stroke();
       }
-      if (LAB3 && qq.r > 3 && labelsDrawn < 110) {
+      if (LAB3 && qq.r > 4.2 && labelsDrawn < 70) {
         CTX.fillStyle = "#3b4a41";
         CTX.font = "9px 'SF Arabic', system-ui, sans-serif";
         CTX.textAlign = "right";
@@ -1517,7 +1546,7 @@
     var zin = el("zIn"), zout = el("zOut"), zres = el("zReset"), tl = el("tLabels"), sp = el("spin3");
     if (zin) zin.addEventListener("click", function () { CAM.zoom = Math.min(4.5, CAM.zoom * 1.2); draw3(); });
     if (zout) zout.addEventListener("click", function () { CAM.zoom = Math.max(0.25, CAM.zoom / 1.2); draw3(); });
-    if (zres) zres.addEventListener("click", function () { CAM = { rx: -0.35, ry: 0.55, zoom: 1, panX: 0, panY: 0 }; draw3(); });
+    if (zres) zres.addEventListener("click", function () { CAM = { rx: -0.28, ry: 0.45, zoom: 1, panX: 0, panY: 0 }; fit3(); });
     if (tl) tl.addEventListener("click", function () { LAB3 = !LAB3; draw3(); });
     if (sp) sp.addEventListener("click", function () {
       SPIN3 = !SPIN3;
