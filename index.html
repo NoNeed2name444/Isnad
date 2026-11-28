@@ -1370,7 +1370,7 @@
       arr.forEach(function (x, i) {
         var ang = (i / n) * Math.PI * 2;
         PT3.push({
-          id: x.id, x: Math.cos(ang) * R, y: (L.id + 2) * 46, z: Math.sin(ang) * R,
+          id: x.id, lay: L.id, x: Math.cos(ang) * R, y: (L.id + 2) * 46, z: Math.sin(ang) * R,
           g: gradeOf(x).color, n: x.n, dn: x.dn
         });
       });
@@ -1436,11 +1436,11 @@
     CTX.clearRect(0, 0, w, h);
     CTX.fillStyle = "#fffdf7";
     CTX.fillRect(0, 0, w, h);
-    var pts = [], byId = {}, i;
+    var pts = [], QMAP = {}, i;
     for (i = 0; i < PT3.length; i++) {
       var q = project3(PT3[i]);
       pts.push({ p: PT3[i], q: q });
-      byId[PT3[i].id] = q;
+      QMAP[PT3[i].id] = q;
     }
     var neigh = {};
     if (SEL3) {
@@ -1458,7 +1458,7 @@
         var e = ED3[i2];
         var isSel = SEL3 && (e.s === SEL3 || e.t === SEL3);
         if (showSel && !isSel) continue;
-        var A = byId[e.s], B = byId[e.t];
+        var A = QMAP[e.s], B = QMAP[e.t];
         if (!A || !B) continue;
         var fade = showAll && !isSel ? "rgba(150,132,88,0.16)" : "rgba(150,132,88,0.45)";
         CTX.strokeStyle = isSel ? "#0d5a41" : fade;
@@ -1473,9 +1473,9 @@
     var labelSet = {}, perLayer = {};
     var cap = CAM.zoom < 0.6 ? 24 : 90;
     pts.slice().sort(function (a, b) { return b.q.r - a.q.r; }).forEach(function (o) {
-      var lay = byId[o.p.id] ? byId[o.p.id].lay : 0;
+      var lay = (typeof o.p.lay === "number") ? o.p.lay : 0;
       perLayer[lay] = perLayer[lay] || 0;
-      var lim = CAM.zoom < 0.6 ? 2 : 6;
+      var lim = CAM.zoom < 0.6 ? 3 : 7;
       if (perLayer[lay] < lim) {
         labelSet[o.p.id] = 1;
         perLayer[lay]++;
@@ -1530,12 +1530,19 @@
   function pick3(cx, cy) {
     var rect = C3.getBoundingClientRect();
     var px = cx - rect.left, py = cy - rect.top;
-    var best = null, bd = 30;
+    var best = null, bd = 34;
     PT3.forEach(function (p) {
       var q = project3(p);
       var d = Math.sqrt((q.X - px) * (q.X - px) + (q.Y - py) * (q.Y - py));
       if (d < bd && (!best || q.z < best.z)) best = { id: p.id, z: q.z };
     });
+    if (!best) {
+      PT3.forEach(function (p) {
+        var q = project3(p);
+        var d = Math.sqrt((q.X - px) * (q.X - px) + (q.Y - py) * (q.Y - py));
+        if (d < 70 && (!best || d < best.d)) best = { id: p.id, z: q.z, d: d };
+      });
+    }
     if (best) {
       SEL3 = best.id;
       draw3();
