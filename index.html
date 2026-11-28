@@ -1451,6 +1451,13 @@
       CTX.stroke();
     }
     pts.sort(function (a, b) { return b.q.z - a.q.z; });
+    var labelSet = {};
+    var cap = CAM.zoom < 0.6 ? 26 : 90;
+    pts.slice().sort(function (a, b) { return b.q.r - a.q.r; }).slice(0, cap).forEach(function (o) {
+      labelSet[o.p.id] = 1;
+    });
+    CTX.font = "9px 'SF Arabic', system-ui, sans-serif";
+    CTX.textAlign = "right";
     var labelsDrawn = 0;
     pts.forEach(function (o) {
       var qq = o.q;
@@ -1465,11 +1472,14 @@
         CTX.lineWidth = 2.5;
         CTX.stroke();
       }
-      if (LAB3 && qq.r > 4.2 && labelsDrawn < 70) {
-        CTX.fillStyle = "#3b4a41";
-        CTX.font = "9px 'SF Arabic', system-ui, sans-serif";
-        CTX.textAlign = "right";
-        CTX.fillText(String(o.p.n).slice(0, 24), qq.X - qq.r - 3, qq.Y + 3);
+      if (LAB3 && labelSet[o.p.id] && labelsDrawn < cap) {
+        var tx = String(o.p.n).slice(0, 24);
+        var tw = CTX.measureText(tx).width;
+        var lx = qq.X - qq.r - 3;
+        CTX.fillStyle = "rgba(255,253,247,0.85)";
+        CTX.fillRect(lx - tw - 2, qq.Y - 6, tw + 4, 12);
+        CTX.fillStyle = "#2f3d36";
+        CTX.fillText(tx, lx, qq.Y + 3);
         labelsDrawn++;
       }
       CTX.globalAlpha = 1;
@@ -1546,7 +1556,12 @@
     var zin = el("zIn"), zout = el("zOut"), zres = el("zReset"), tl = el("tLabels"), sp = el("spin3");
     if (zin) zin.addEventListener("click", function () { CAM.zoom = Math.min(4.5, CAM.zoom * 1.2); draw3(); });
     if (zout) zout.addEventListener("click", function () { CAM.zoom = Math.max(0.25, CAM.zoom / 1.2); draw3(); });
-    if (zres) zres.addEventListener("click", function () { CAM = { rx: -0.28, ry: 0.45, zoom: 1, panX: 0, panY: 0 }; fit3(); });
+    if (zres) zres.addEventListener("click", function () {
+      SPIN3 = false;
+      if (sp) { sp.classList.remove("on"); }
+      CAM = { rx: -0.28, ry: 0.45, zoom: 1, panX: 0, panY: 0 };
+      fit3();
+    });
     if (tl) tl.addEventListener("click", function () { LAB3 = !LAB3; draw3(); });
     if (sp) sp.addEventListener("click", function () {
       SPIN3 = !SPIN3;
